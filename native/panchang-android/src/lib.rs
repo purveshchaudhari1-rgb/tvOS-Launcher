@@ -45,7 +45,7 @@ fn weekday(y: i32, m: u32, d: u32) -> u32 {
     let a = (14 - m as i32) / 12;
     let y = y + 4800 - a;
     let m = m as i32 + 12 * a - 3;
-    ((d as i32 + (153 * m + 2) / 5 + 365 * y + y / 4 - y / 100 + y / 400 + 6) % 7) as u32
+    ((d as i32 + (153 * m + 2) / 5 + 365 * y + y / 4 - y / 100 + y / 400 + 2) % 7) as u32
 }
 
 fn value_str<'a>(v: &'a serde_yaml::Value, key: &str, default: &'a str) -> &'a str {

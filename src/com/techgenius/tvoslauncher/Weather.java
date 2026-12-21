@@ -1,5 +1,7 @@
 package com.techgenius.tvoslauncher;
 
+/* Fork modification notice: exposes the selected weather coordinates to the Panchang card; original upstream portions retain Apache-2.0 terms. Combined distribution is AGPL-3.0-only. */
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;

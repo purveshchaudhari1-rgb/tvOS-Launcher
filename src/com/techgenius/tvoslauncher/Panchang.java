@@ -1,5 +1,7 @@
 package com.techgenius.tvoslauncher;
 
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;

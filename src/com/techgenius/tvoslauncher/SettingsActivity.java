@@ -5647,6 +5647,22 @@ public class SettingsActivity extends Activity {
             lockSceneCheckRow(gid, gspec.title(this), null);
         }
 
+        section(I18n.resourceString(SettingsActivity.this, R.string.text_system_live_wallpaper));
+        row(I18n.resourceString(SettingsActivity.this, R.string.text_choose_live_wallpaper),
+                () -> I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_home_hint),
+                () -> {
+                    Intent intent = new Intent(Intent.ACTION_LIVE_WALLPAPER_CHOOSER);
+                    try {
+                        if (intent.resolveActivity(getPackageManager()) != null) {
+                            startActivity(intent);
+                        } else {
+                            showStatusMsg(I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_unavailable));
+                        }
+                    } catch (Exception e) {
+                        showStatusMsg(I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_unavailable));
+                    }
+                });
+
         section(I18n.resourceString(SettingsActivity.this, R.string.text_custom_folder_shuffle));
         wallpaperQualityRow();
         lockCustomImageRow();

@@ -60,7 +60,9 @@
         </intent>
     </queries>
 
+    <!-- Fork modification notice: enables extraction of the compressed native Panchang JNI libraries. -->
     <application
+        android:extractNativeLibs="true"
         android:supportsRtl="true"
         android:label="tvOS Launcher"
         android:icon="@drawable/ic_launcher"

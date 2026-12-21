@@ -16,6 +16,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextPaint;
@@ -2009,8 +2010,8 @@ public final class Scenes {
                 canvas.drawRect(0, 0, w, h, shadePaint);
             }
 
-            if (lockScreenMode && isGujaratiLockClock(ctx)) {
-                drawGujaratiAnalogClock(canvas, w, h, ctx);
+            if (lockScreenMode && isGujaratiLockClock(getContext())) {
+                drawGujaratiAnalogClock(canvas, w, h, getContext());
                 if (layerSave) canvas.restore();
                 return;
             }
@@ -2353,7 +2354,7 @@ public final class Scenes {
                 double a = Math.toRadians(i * 6.0 - 90.0);
                 float inner = radius - (i % 5 == 0 ? 17f : 7f) * unit;
                 float outer = radius - 3f * unit;
-                p.setColor(i % 5 == 0 ? fg : Color.argb(105, fg, fg, fg));
+                p.setColor(i % 5 == 0 ? fg : Color.argb(105, Color.red(fg), Color.green(fg), Color.blue(fg)));
                 p.setStrokeWidth((i % 5 == 0 ? 2.7f : 1.1f) * unit);
                 p.setStrokeCap(Paint.Cap.ROUND);
                 canvas.drawLine(cx + (float)Math.cos(a) * inner, cy + (float)Math.sin(a) * inner,

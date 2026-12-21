@@ -461,12 +461,134 @@ final class SceneHome {
         topRightRow.addView(moonBtn, mlp);
         refreshMoonBtn();
 
+        // Centered Dynamic Island: the user's exact name stays visible on Home.
+        final FrameLayout islandWrap = new FrameLayout(host);
+        islandWrap.setClipChildren(false);
+        islandWrap.setClipToPadding(false);
+
+        final LinearLayout islandPill = new LinearLayout(host);
+        islandPill.setOrientation(LinearLayout.VERTICAL);
+        islandPill.setGravity(Gravity.CENTER);
+        islandPill.setPadding(dp(20), dp(9), dp(20), dp(9));
+        MainActivity.LiquidGlass islandGlass = new MainActivity.LiquidGlass(
+                dp(24), 0xAA080A0E, host.glassSource, host.screenW, host.screenH, host.unit);
+        islandGlass.lens = dp(7);
+        islandGlass.rimStrength = 0.62f;
+        islandPill.setBackground(islandGlass);
+        islandPill.setFocusable(true);
+        islandPill.setClickable(true);
+        TextView islandName = new TextView(host);
+        islandName.setText("🧸ྀི𝗦⃪𝗛⃪𝗥⃪𝗜⃪𝗬⃪𝗔⃪𝗡⃪ꨄ𓂃✍︎");
+        islandName.setTextColor(0xFFFFFFFF);
+        islandName.setTypeface(Ui.font(host, "semibold"));
+        Ui.textSize(islandName, 13.5f);
+        islandName.setGravity(Gravity.CENTER);
+        islandName.setSingleLine(true);
+        islandPill.addView(islandName, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final LinearLayout islandOptions = new LinearLayout(host);
+        islandOptions.setOrientation(LinearLayout.VERTICAL);
+        islandOptions.setPadding(dp(12), dp(10), dp(12), dp(10));
+        MainActivity.LiquidGlass optionsGlass = new MainActivity.LiquidGlass(
+                dp(20), 0xE6101218, host.glassSource, host.screenW, host.screenH, host.unit);
+        optionsGlass.lens = dp(6);
+        optionsGlass.rimStrength = 0.55f;
+        islandOptions.setBackground(optionsGlass);
+        islandOptions.setVisibility(View.GONE);
+        islandOptions.setFocusable(false);
+
+        LinearLayout rowOne = new LinearLayout(host);
+        rowOne.setOrientation(LinearLayout.HORIZONTAL);
+        rowOne.setGravity(Gravity.CENTER);
+        rowOne.addView(islandAction("♫  Play / Pause", () -> {
+            MediaWatchService.ActiveMedia media = MediaWatchService.getActiveMedia(host);
+            if (media != null) MediaWatchService.mediaPlayPause(host, media);
+            else host.toast("No active music session");
+        }), new LinearLayout.LayoutParams(0, dp(42), 1f));
+        rowOne.addView(islandAction("Next  ›", () -> {
+            MediaWatchService.ActiveMedia media = MediaWatchService.getActiveMedia(host);
+            if (media != null) MediaWatchService.mediaNext(host, media);
+            else host.toast("No active music session");
+        }), new LinearLayout.LayoutParams(0, dp(42), 1f));
+        islandOptions.addView(rowOne);
+
+        LinearLayout rowTwo = new LinearLayout(host);
+        rowTwo.setOrientation(LinearLayout.HORIZONTAL);
+        rowTwo.setGravity(Gravity.CENTER);
+        rowTwo.addView(islandAction("Timer", () -> host.showControlCenter()),
+                new LinearLayout.LayoutParams(0, dp(42), 1f));
+        rowTwo.addView(islandAction("🏏 Cricket", () ->
+                HomeDashboard.refreshHostDashboardAndFocus(host, HomeDashboard.WIDGET_CRICKET)),
+                new LinearLayout.LayoutParams(0, dp(42), 1f));
+        islandOptions.addView(rowTwo);
+
+        LinearLayout rowThree = new LinearLayout(host);
+        rowThree.setOrientation(LinearLayout.HORIZONTAL);
+        rowThree.setGravity(Gravity.CENTER);
+        rowThree.addView(islandAction("Wi-Fi", () -> host.showControlCenter()),
+                new LinearLayout.LayoutParams(0, dp(42), 1f));
+        rowThree.addView(islandAction("Notifications", () -> host.showControlCenter()),
+                new LinearLayout.LayoutParams(0, dp(42), 1f));
+        islandOptions.addView(rowThree);
+
+        TextView recentAppsAction = islandAction("Recent Apps  ↗", () ->
+                RecentAppsOverlay.showInActivity(host));
+        LinearLayout.LayoutParams recentLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(40));
+        recentLp.topMargin = dp(3);
+        islandOptions.addView(recentAppsAction, recentLp);
+
+        FrameLayout.LayoutParams optionsLp = new FrameLayout.LayoutParams(
+                dp(330), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        optionsLp.topMargin = dp(48);
+        islandWrap.addView(islandOptions, optionsLp);
+        FrameLayout.LayoutParams pillLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(42), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        islandWrap.addView(islandPill, pillLp);
+        islandPill.setOnClickListener(v -> {
+            boolean expand = islandOptions.getVisibility() != View.VISIBLE;
+            islandOptions.setVisibility(expand ? View.VISIBLE : View.GONE);
+            if (expand && islandOptions.getChildCount() > 0) {
+                View first = islandOptions.getChildAt(0);
+                if (first instanceof ViewGroup && ((ViewGroup) first).getChildCount() > 0) {
+                    ((ViewGroup) first).getChildAt(0).requestFocus();
+                }
+            }
+        });
+        FrameLayout.LayoutParams islandLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        islandLp.topMargin = dp(20);
+        overlay.addView(islandWrap, islandLp);
+
         FrameLayout.LayoutParams trlp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.END);
         trlp.rightMargin = dp(40) - grow;
         trlp.topMargin = dp(28) - grow;
         overlay.addView(topRightRow, trlp);
+    }
+
+    private TextView islandAction(String label, Runnable action) {
+        TextView item = new TextView(host);
+        item.setText(label);
+        item.setTextColor(0xFFF4F4F6);
+        item.setTypeface(Ui.font(host, "medium"));
+        Ui.textSize(item, 11.5f);
+        item.setGravity(Gravity.CENTER);
+        item.setFocusable(true);
+        item.setClickable(true);
+        item.setPadding(dp(8), dp(5), dp(8), dp(5));
+        item.setOnFocusChangeListener((v, focused) -> {
+            v.setAlpha(focused ? 1f : 0.82f);
+            v.setScaleX(focused ? 1.035f : 1f);
+            v.setScaleY(focused ? 1.035f : 1f);
+        });
+        item.setOnClickListener(v -> {
+            if (action != null) action.run();
+        });
+        return item;
     }
 
     void refreshWhoBar() {

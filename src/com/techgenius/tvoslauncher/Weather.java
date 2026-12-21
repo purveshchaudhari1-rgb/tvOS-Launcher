@@ -63,6 +63,20 @@ final class Weather {
         return prefs(c).getBoolean(K_MANUAL, false);
     }
 
+    /** Panchang shares the exact weather place selected by the user; auto mode uses the same IP locator. */
+    static double[] panchangLocation(Context c) throws Exception {
+        SharedPreferences p = prefs(c);
+        if (manual(c)) {
+            double lat = p.getFloat(K_LAT, 0f);
+            double lon = p.getFloat(K_LON, 0f);
+            if (Double.isFinite(lat) && Double.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+                    && (lat != 0 || lon != 0)) return new double[]{lat, lon};
+        }
+        double[] ll = new double[2];
+        locate(ll);
+        return ll;
+    }
+
     static String place(Context c) {
         return prefs(c).getString(K_PLACE, "");
     }

@@ -74,6 +74,16 @@ final class PanchangView extends View {
 
     private String festivalGujarati(String name) {
         if (name == null || name.isEmpty()) return "";
+        if (name.contains(" / ")) {
+            StringBuilder translated = new StringBuilder();
+            for (String part : name.split(" / ")) {
+                String value = festivalGujarati(part.trim());
+                if (value.isEmpty()) continue;
+                if (translated.length() > 0) translated.append(" / ");
+                translated.append(value);
+            }
+            return translated.toString();
+        }
         switch (name) {
             case "Makar Sankranti": return "મકર સંક્રાંતિ / ઉત્તરાયણ";
             case "Karka Sankranti": return "કર્ક સંક્રાંતિ";

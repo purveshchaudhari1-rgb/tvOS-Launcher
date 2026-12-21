@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="text_system_live_wallpaper">System Live Wallpaper</string>
+    <string name="text_choose_live_wallpaper">Choose Live Wallpaper</string>
+    <string name="text_live_wallpaper_home_hint">Set an installed animated wallpaper on the Android TV home screen</string>
+    <string name="text_live_wallpaper_unavailable">No live wallpaper chooser is available on this TV</string>
     <string name="text_dash_now_in_cinemas">Now in Cinemas</string>
     <string name="cinema_loading">Loading films…</string>
     <string name="cinema_unavailable">No films available</string>

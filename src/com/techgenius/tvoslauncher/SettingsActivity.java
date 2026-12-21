@@ -5663,7 +5663,7 @@ public class SettingsActivity extends Activity {
         row(I18n.resourceString(SettingsActivity.this, R.string.text_choose_live_wallpaper),
                 () -> I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_home_hint),
                 () -> {
-                    Intent intent = new Intent(Intent.ACTION_LIVE_WALLPAPER_CHOOSER);
+                    Intent intent = new Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER");
                     try {
                         if (intent.resolveActivity(getPackageManager()) != null) {
                             startActivity(intent);

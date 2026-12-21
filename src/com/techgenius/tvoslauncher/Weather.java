@@ -69,7 +69,7 @@ final class Weather {
         if (manual(c)) {
             double lat = p.getFloat(K_LAT, 0f);
             double lon = p.getFloat(K_LON, 0f);
-            if (Double.isFinite(lat) && Double.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+            if ((!Double.isNaN(lat) && !Double.isInfinite(lat)) && (!Double.isNaN(lon) && !Double.isInfinite(lon)) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
                     && (lat != 0 || lon != 0)) return new double[]{lat, lon};
         }
         double[] ll = new double[2];

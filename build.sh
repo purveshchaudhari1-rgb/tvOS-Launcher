@@ -31,7 +31,7 @@ cp build/panchang-src/python/panchang/data/festivals.yaml native/panchang-androi
 # Build the Panchang engine for common Android TV ABIs.
 command -v cargo >/dev/null || { echo "Rust toolchain is required to build the Panchang engine." >&2; exit 1; }
 rustup target add aarch64-linux-android armv7-linux-androideabi
-cargo ndk -t arm64-v8a -t armeabi-v7a -o ../../build/native build --release --manifest-path Cargo.toml
+(cd native/panchang-android && cargo ndk -t arm64-v8a -t armeabi-v7a -o ../../build/native build --release)
 mkdir -p build/native-apk/lib
 for abi in arm64-v8a armeabi-v7a; do
     mkdir -p "build/native-apk/lib/${abi}"

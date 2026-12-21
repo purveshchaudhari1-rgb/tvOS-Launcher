@@ -5728,7 +5728,7 @@ public class MainActivity extends Activity {
     void updatePanchang() {
         if (panchangCard == null || !resumed || Scenes.isScenesLook(this)) return;
         Panchang.refresh(this, data -> {
-            if (panchangCard == null || data == null) return;
+            if (panchangCard == null || data == null || !resumed) return;
             panchangCard.setData(data);
             handler.removeCallbacks(panchangBoundaryTick);
             long boundary = Long.MAX_VALUE;

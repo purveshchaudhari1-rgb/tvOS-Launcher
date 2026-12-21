@@ -20,6 +20,24 @@ command -v javac >/dev/null || { echo "javac not found — install JDK 17+ or se
 
 rm -rf build && mkdir -p build/gen build/classes build/dex
 
+# Pin the upstream Panchang source to a reviewed commit for reproducible builds.
+PANCHANG_COMMIT="9566403f663ab04a8fba67c946fe59ae9b1bb7d3"
+curl --retry 3 --fail -L "https://github.com/vibzart/panchang/archive/${PANCHANG_COMMIT}.zip" -o build/panchang.zip
+unzip -q build/panchang.zip -d build
+mv "build/panchang-${PANCHANG_COMMIT}" build/panchang-src
+mkdir -p native/panchang-android/assets
+cp build/panchang-src/python/panchang/data/festivals.yaml native/panchang-android/assets/festivals.yaml
+
+# Build the Panchang engine for common Android TV ABIs.
+command -v cargo >/dev/null || { echo "Rust toolchain is required to build the Panchang engine." >&2; exit 1; }
+rustup target add aarch64-linux-android armv7-linux-androideabi
+cargo ndk -t arm64-v8a -t armeabi-v7a -o ../../build/native build --release --manifest-path Cargo.toml
+mkdir -p build/native-apk/lib
+for abi in arm64-v8a armeabi-v7a; do
+    mkdir -p "build/native-apk/lib/${abi}"
+    cp "build/native/${abi}/libpanchang_android.so" "build/native-apk/lib/${abi}/"
+done
+
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/linked.apk -I "$JAR" --manifest AndroidManifest.xml \
     -A assets --java build/gen --min-sdk-version 23 --target-sdk-version 34 \
@@ -38,6 +56,7 @@ javac -encoding UTF-8 --release 11 -classpath "$JAR" \
     -d build/classes $(find src build/gen -name '*.java')
 "$BT/d8" --release --min-api 23 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
 (cd build/dex && zip -q ../unsigned.apk classes.dex)
+(cd build/native-apk && zip -qr ../unsigned.apk lib)
 
 "$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 

@@ -72,11 +72,11 @@ public final class AppUpdater {
     }
 
     public static boolean isAutoUpdateEnabled(Context c) {
-        return prefs(c).getBoolean(KEY_AUTO_UPDATE, true);
+        return false; // User-approved policy: updates are manual only; never auto-check or auto-install.
     }
 
     public static void setAutoUpdateEnabled(Context c, boolean enabled) {
-        prefs(c).edit().putBoolean(KEY_AUTO_UPDATE, enabled).apply();
+        prefs(c).edit().putBoolean(KEY_AUTO_UPDATE, false).apply(); // Keep automatic updates disabled.
     }
 
     public static String getCurrentVersion(Context c) {
@@ -344,8 +344,10 @@ public final class AppUpdater {
      */
     public static void checkAutoUpdateIfNeeded(Activity activity) {
         if (activity == null || activity.isFinishing()) return;
-        cleanupUpdatesFolderOnStartup(activity);
+        // Manual-update-only policy: do not run background checks or startup cleanup.
+        // This also preserves any APK the user has kept as a rollback copy.
         if (!isAutoUpdateEnabled(activity)) return;
+        cleanupUpdatesFolderOnStartup(activity);
         if (checking || downloading) return;
         long last = prefs(activity).getLong(KEY_LAST_CHECK, 0L);
         long now = System.currentTimeMillis();

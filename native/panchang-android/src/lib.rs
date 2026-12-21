@@ -102,6 +102,7 @@ fn compute_json(
     }
 
     let panchanga = panchang::compute_at_jd(now_jd);
+    let panchanga_with_transitions = panchang::compute(now_jd, weekday(year, month, day));
     let mut window_date = (year, month, day);
     let mut window_weekday = weekday(year, month, day);
     let mut window_sun = today_sun.clone();
@@ -165,6 +166,8 @@ fn compute_json(
         "sunrise": local_time(today_sun.sunrise_jd, offset),
         "sunset": local_time(today_sun.sunset_jd, offset),
         "computedAtMillis": epoch_millis(now_jd),
+        "tithiEndMillis": epoch_millis(panchanga_with_transitions.tithi.end_jd),
+        "nextMidnightMillis": epoch_millis(julian::midnight_jd(year, month, day, offset) + 1.0),
         "locationLat": lat,
         "locationLon": lon
     });

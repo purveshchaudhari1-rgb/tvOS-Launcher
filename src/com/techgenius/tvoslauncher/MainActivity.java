@@ -483,6 +483,9 @@ public class MainActivity extends Activity {
         resumed = true;
         activeInstance = this;
         clearLaunchDim();
+        updatePanchang();
+        handler.removeCallbacks(panchangTick);
+        handler.postDelayed(panchangTick, 30 * 60 * 1000L);
         boolean resumedFromBackground = wasStopped;
         wasStopped = false;
         boolean wasReturningFromSettings = returningFromSettings;
@@ -650,6 +653,8 @@ public class MainActivity extends Activity {
         if (sceneHome != null) sceneHome.onWatchPopupsPause();
         handler.removeCallbacks(heroAdvance);
         handler.removeCallbacks(weatherTick);
+        handler.removeCallbacks(panchangTick);
+        handler.removeCallbacks(panchangBoundaryTick);
         handler.removeCallbacks(idleRunnable);
         handler.removeCallbacks(lockIdleRunnable);
         if (idle) exitIdle();
@@ -1028,6 +1033,17 @@ public class MainActivity extends Activity {
         wlp.topMargin = dp(24);
         wlp.leftMargin = dockOuter;
         root.addView(weatherCard, wlp);
+
+        // Compact Gujarati Panchang card, directly below Weather (fixed 320 × 230 dp).
+        panchangCard = new PanchangView(this);
+        panchangGlass = new LiquidGlass(dp(16), 0x2E000000, glassSource, screenW, screenH, unit).adaptive();
+        panchangGlass.lens = dp(6);
+        panchangCard.setBackground(panchangGlass);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(dp(320), dp(230),
+                Gravity.TOP | Gravity.START);
+        plp.topMargin = dp(24 + WeatherView.COMPACT_H + 12);
+        plp.leftMargin = dockOuter;
+        root.addView(panchangCard, plp);
         root.addView(sceneHome.overlay, match());
 
         launchDimView = new View(this) {
@@ -1049,8 +1065,10 @@ public class MainActivity extends Activity {
         if (scenes) {
             if (sceneHome != null) sceneHome.sceneView.setClassicClockOnlyMode(false);
             if (classicWeatherButton != null) classicWeatherButton.setVisibility(View.GONE);
+            if (panchangCard != null) panchangCard.setVisibility(View.GONE);
             return;
         }
+        if (panchangCard != null) panchangCard.setVisibility(View.VISIBLE);
         boolean bigClock = Scenes.isClassicBigClockEnabled(this);
         if (timeChipView != null) {
             timeChipView.setVisibility(bigClock ? View.GONE : View.VISIBLE);
@@ -3168,6 +3186,8 @@ public class MainActivity extends Activity {
     android.net.ConnectivityManager.NetworkCallback netCallback;
     WeatherView weatherCard;
     LiquidGlass weatherGlass;
+    PanchangView panchangCard;
+    LiquidGlass panchangGlass;
     int avatarSize;
     FrameLayout pickerLayer;
     NotificationsPanel activeNotificationsPanel;
@@ -5697,6 +5717,26 @@ public class MainActivity extends Activity {
      * Once a minute: fetch when the forecast is due (every 15 minutes by default), move "Now" on,
      * and pick up Wi-Fi signal changes.
      */
+    final Runnable panchangBoundaryTick = this::updatePanchang;
+    final Runnable panchangTick = new Runnable() {
+        @Override public void run() {
+            updatePanchang();
+            handler.postDelayed(this, 30 * 60 * 1000L);
+        }
+    };
+
+    void updatePanchang() {
+        if (panchangCard == null || !resumed || Scenes.isScenesLook(this)) return;
+        Panchang.refresh(this, data -> {
+            if (panchangCard == null || data == null) return;
+            panchangCard.setData(data);
+            handler.removeCallbacks(panchangBoundaryTick);
+            long boundary = data.optLong("currentEndMillis", 0L);
+            long delay = boundary - System.currentTimeMillis() + 1000L;
+            if (delay > 0) handler.postDelayed(panchangBoundaryTick, delay);
+        });
+    }
+
     int tickCount;
     final Runnable weatherTick = new Runnable() {
         @Override public void run() {

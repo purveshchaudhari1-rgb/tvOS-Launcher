@@ -1055,6 +1055,19 @@ public class SettingsActivity extends Activity {
                         refreshAll();
                     });
             clockColorRow();
+        row(I18n.resourceString(SettingsActivity.this, R.string.text_lock_screen_clock_style),
+                () -> Scenes.lockClockStyleLabel(this),
+                () -> {
+                    Scenes.toggleGujaratiLockClock(this);
+                    refreshAll();
+                });
+        row(I18n.resourceString(SettingsActivity.this, R.string.text_gujarati_clock_theme),
+                () -> Scenes.gujaratiClockThemeLabel(this),
+                () -> {
+                    Scenes.cycleGujaratiClockTheme(this);
+                    refreshAll();
+                });
+
             row(I18n.resourceString(SettingsActivity.this, R.string.text_default_wallpaper_clock_alignment),
                     () -> Scenes.defaultClockPosLabel(this),
                     () -> {

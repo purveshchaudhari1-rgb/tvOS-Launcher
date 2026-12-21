@@ -51,7 +51,7 @@ final class Panchang {
                 } catch (Exception locationError) {
                     lat = Double.longBitsToDouble(p.getLong("last_lat_bits", Double.doubleToLongBits(Double.NaN)));
                     lon = Double.longBitsToDouble(p.getLong("last_lon_bits", Double.doubleToLongBits(Double.NaN)));
-                    if (!Double.isFinite(lat) || !Double.isFinite(lon)) throw locationError;
+                    if (!(!Double.isNaN(lat) && !Double.isInfinite(lat)) || !(!Double.isNaN(lon) && !Double.isInfinite(lon))) throw locationError;
                 }
 
                 TimeZone zone = TimeZone.getTimeZone("Asia/Kolkata");

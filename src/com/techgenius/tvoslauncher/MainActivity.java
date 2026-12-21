@@ -5731,8 +5731,14 @@ public class MainActivity extends Activity {
             if (panchangCard == null || data == null) return;
             panchangCard.setData(data);
             handler.removeCallbacks(panchangBoundaryTick);
-            long boundary = data.optLong("currentEndMillis", 0L);
-            long delay = boundary - System.currentTimeMillis() + 1000L;
+            long boundary = Long.MAX_VALUE;
+            long choghadiyaEnd = data.optLong("currentEndMillis", 0L);
+            long tithiEnd = data.optLong("tithiEndMillis", 0L);
+            long midnight = data.optLong("nextMidnightMillis", 0L);
+            if (choghadiyaEnd > 0) boundary = Math.min(boundary, choghadiyaEnd);
+            if (tithiEnd > 0) boundary = Math.min(boundary, tithiEnd);
+            if (midnight > 0) boundary = Math.min(boundary, midnight);
+            long delay = boundary == Long.MAX_VALUE ? -1L : boundary - System.currentTimeMillis() + 1000L;
             if (delay > 0) handler.postDelayed(panchangBoundaryTick, delay);
         });
     }

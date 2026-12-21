@@ -1,5 +1,7 @@
 package com.techgenius.tvoslauncher;
 
+/* Fork modification notice: updated for the Gujarati Panchang card; original upstream portions retain Apache-2.0 terms. Combined distribution is AGPL-3.0-only. */
+
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;

@@ -1793,4 +1793,13 @@
     <string name="setup_profile_pin_title" formatted="false">"Profile PIN Lock"</string>
     <string name="setup_profile_pin_set" formatted="false">"4-digit PIN set · Tap to change or remove"</string>
     <string name="setup_profile_pin_optional" formatted="false">"Optional · Protect profile switching with a PIN"</string>
+
+    <string name="text_lock_screen_clock_style" formatted="false">Lock Screen Clock Style</string>
+    <string name="text_gujarati_analog_clock" formatted="false">ગુજરાતી એનાલોગ ઘડિયાળ</string>
+    <string name="text_standard_clock" formatted="false">Standard Clock</string>
+    <string name="text_gujarati_clock_theme" formatted="false">Gujarati Clock Theme</string>
+    <string name="text_clock_theme_amoled" formatted="false">AMOLED Orange</string>
+    <string name="text_clock_theme_blue" formatted="false">Ocean Blue</string>
+    <string name="text_clock_theme_light" formatted="false">Classic Light</string>
+    <string name="text_clock_theme_violet" formatted="false">Violet Mint</string>
 </resources>

@@ -1,7 +1,8 @@
 tvOS Launcher
 Copyright 2026 techgenius
 
-Combined distribution: GNU Affero General Public License v3.0 only (see LICENSE).\nOriginal upstream tvOS Launcher files retain their Apache License 2.0 terms (see LICENSE-APACHE-2.0).
+Combined distribution: GNU Affero General Public License v3.0 only (see LICENSE).
+Original upstream tvOS Launcher files retain their Apache License 2.0 terms (see LICENSE-APACHE-2.0).
 
 Credits and acknowledgements:
 - Hume Launcher (https://github.com/petrobot-admin/hume-launcher)

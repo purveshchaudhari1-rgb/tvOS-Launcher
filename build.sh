@@ -1,4 +1,5 @@
 #!/bin/bash
+# Fork modification notice: Android NDK build for the AGPL Panchang component; upstream build script portions retain Apache-2.0 terms.
 # Builds and signs build/tvos-home.apk with plain SDK tools (no Gradle).
 set -euo pipefail
 cd "$(dirname "$0")"

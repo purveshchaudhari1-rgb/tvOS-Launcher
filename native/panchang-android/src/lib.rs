@@ -145,8 +145,10 @@ fn compute_json(
     let defs = festival_defs();
     let festivals = festival::compute_festivals(&defs, year, lat, lon, alt, offset, CalendarSystem::Amant);
     let festival_name = festivals.iter()
-        .find(|f| f.year == year && f.month == month && f.day == day)
-        .map(|f| f.festival_name.clone()).unwrap_or_default();
+        .filter(|f| f.year == year && f.month == month && f.day == day)
+        .map(|f| f.festival_name.clone())
+        .collect::<Vec<_>>()
+        .join(" / ");
 
     let result = serde_json::json!({
         "tithiNumber": panchanga.tithi_number,

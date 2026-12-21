@@ -25,6 +25,10 @@ PANCHANG_COMMIT="9566403f663ab04a8fba67c946fe59ae9b1bb7d3"
 curl --retry 3 --fail -L "https://github.com/vibzart/panchang/archive/${PANCHANG_COMMIT}.zip" -o build/panchang.zip
 unzip -q build/panchang.zip -d build
 mv "build/panchang-${PANCHANG_COMMIT}" build/panchang-src
+# Rust's C char is unsigned on Android ARM; make Swiss Ephemeris error buffers target-portable.
+for rust_file in build/panchang-src/crates/panchang-core/src/ephemeris.rs build/panchang-src/crates/panchang-core/src/sun.rs; do
+    sed -i 's/\[0i8; ffi::SE_ERR_LEN\]/[0 as std::os::raw::c_char; ffi::SE_ERR_LEN]/g' "$rust_file"
+done
 mkdir -p native/panchang-android/assets
 cp build/panchang-src/python/panchang/data/festivals.yaml native/panchang-android/assets/festivals.yaml
 

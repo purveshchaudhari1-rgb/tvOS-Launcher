@@ -30,6 +30,9 @@ mv "build/panchang-${PANCHANG_COMMIT}" build/panchang-src
 for rust_file in build/panchang-src/crates/panchang-core/src/ephemeris.rs build/panchang-src/crates/panchang-core/src/sun.rs; do
     sed -i 's/\[0i8; ffi::SE_ERR_LEN\]/[0 as std::os::raw::c_char; ffi::SE_ERR_LEN]/g' "$rust_file"
 done
+# This engine selects Swiss Ephemeris' Moshier model; the optional JPL-file reader is never used.
+# Android bionic hides fseeko/ftello declarations, so keep that dormant reader on stdio seek calls.
+sed -i 's/#define FSEEK fseeko/#define FSEEK fseek/; s/#define FTELL ftello/#define FTELL ftell/' build/panchang-src/vendor/swisseph/swejpl.c
 mkdir -p native/panchang-android/assets
 cp build/panchang-src/python/panchang/data/festivals.yaml native/panchang-android/assets/festivals.yaml
 

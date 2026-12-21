@@ -11,6 +11,12 @@ fn main() {
     for file in files {
         build.file(root.join(file));
     }
-    build.include(&root).warnings(false).compile("swisseph");
+    build.include(&root)
+        .define("_GNU_SOURCE", None)
+        .define("_LARGEFILE_SOURCE", None)
+        .define("_FILE_OFFSET_BITS", "64")
+        .define("_POSIX_C_SOURCE", "200809L")
+        .warnings(false)
+        .compile("swisseph");
     println!("cargo:rerun-if-changed={}", root.display());
 }

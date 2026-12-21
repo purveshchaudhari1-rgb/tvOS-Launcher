@@ -159,8 +159,9 @@ final class PanchangView extends View {
         super.onDraw(canvas);
         float x = dp(16), y = dp(25);
         canvas.drawText("આજનું પંચાંગ", x, y, title);
-        String date = new SimpleDateFormat("EEEE, d MMMM yyyy", new Locale("gu", "IN"))
-                .format(new Date());
+        SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, d MMMM yyyy", new Locale("gu", "IN"));
+        dateFormat.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+        String date = dateFormat.format(new Date());
         body.setTextSize(dp(12));
         canvas.drawText(date, x, y + dp(22), body);
         body.setTextSize(dp(14));
@@ -197,9 +198,10 @@ final class PanchangView extends View {
 
         long synced = data.optLong("syncedAt", 0);
         boolean stale = data.optBoolean("stale", false);
+        SimpleDateFormat syncFormat = new SimpleDateFormat("HH:mm", Locale.ROOT);
+        syncFormat.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
         String syncText = synced > 0
-                ? (stale ? "છેલ્લો સાચો ડેટા: " : "સિંક: ")
-                    + new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date(synced))
+                ? (stale ? "છેલ્લો સાચો ડેટા: " : "સિંક: ") + syncFormat.format(new Date(synced))
                 : "સિંકની રાહમાં";
         canvas.drawText(syncText, x, y + dp(202), muted);
     }

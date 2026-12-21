@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - "src/**"
+      - "src/**"\n      - "native/**"\n      - "LICENSE*"\n      - "COPYING"\n      - "THIRD_PARTY_NOTICES.md"
       - "res/**"
       - "assets/**"
       - "AndroidManifest.xml"
@@ -32,7 +32,15 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-34 build-tools;34.0.0"
+          packages: |\n            platforms;android-34\n            build-tools;34.0.0\n            ndk;27.2.12479018
+
+      - name: Set up Rust and Android NDK targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
 
       - name: Build APK
         run: |

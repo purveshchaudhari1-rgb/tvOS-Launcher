@@ -923,6 +923,35 @@ public final class Scenes {
         prefs(c).edit().putString("lock_scene_enabled", sb.toString()).apply();
     }
 
+
+    // ─── Gujarati analogue clock for the Lock Screen ─────────────────────
+    public static boolean isGujaratiLockClock(Context c) {
+        return "gujarati_analog".equals(prefs(c).getString("lock_clock_style", "classic"));
+    }
+
+    public static void toggleGujaratiLockClock(Context c) {
+        prefs(c).edit().putString("lock_clock_style",
+                isGujaratiLockClock(c) ? "classic" : "gujarati_analog").apply();
+    }
+
+    public static String lockClockStyleLabel(Context c) {
+        return I18n.resourceString(c, isGujaratiLockClock(c)
+                ? R.string.text_gujarati_analog_clock : R.string.text_standard_clock);
+    }
+
+    public static int cycleGujaratiClockTheme(Context c) {
+        int next = (prefs(c).getInt("gujarati_clock_theme", 0) + 1) % 4;
+        prefs(c).edit().putInt("gujarati_clock_theme", next).apply();
+        return next;
+    }
+
+    public static String gujaratiClockThemeLabel(Context c) {
+        int theme = prefs(c).getInt("gujarati_clock_theme", 0);
+        int[] ids = {R.string.text_clock_theme_amoled, R.string.text_clock_theme_blue,
+                R.string.text_clock_theme_light, R.string.text_clock_theme_violet};
+        return I18n.resourceString(c, ids[Math.max(0, Math.min(3, theme))]);
+    }
+
     public static String getLockClockPos(Context c) {
         String pos = prefs(c).getString("lock_clock_pos", CLOCK_POS_CENTER);
         if (CLOCK_POS_LEFT.equals(pos) || CLOCK_POS_RIGHT.equals(pos)) return pos;
@@ -1165,13 +1194,16 @@ public final class Scenes {
             @Override
             public void run() {
                 Context ctx = getContext();
-                String sig = formatTime(ctx) + "|" + buildGreeting(ctx);
+                String sig = formatTime(ctx) + "|" + buildGreeting(ctx)
+                        + (lockScreenMode && isGujaratiLockClock(ctx)
+                        ? "|" + (System.currentTimeMillis() / 1000L) : "");
                 if (!sig.equals(lastTickSignature)) {
                     lastTickSignature = sig;
                     invalidate();
                 }
                 long now = System.currentTimeMillis();
-                long delay = 15000L - (now % 15000L);
+                long interval = lockScreenMode && isGujaratiLockClock(ctx) ? 1000L : 15000L;
+                long delay = interval - (now % interval);
                 handler.postDelayed(this, Math.max(1000L, delay));
             }
         };
@@ -1977,6 +2009,12 @@ public final class Scenes {
                 canvas.drawRect(0, 0, w, h, shadePaint);
             }
 
+            if (lockScreenMode && isGujaratiLockClock(ctx)) {
+                drawGujaratiAnalogClock(canvas, w, h, ctx);
+                if (layerSave) canvas.restore();
+                return;
+            }
+
             // 3. Giant Glass Clock (iPhone Duo / Rounded / Tall Glass)
             float u = Math.min(w / 960f, h / 540f);
             Context ctx = getContext();
@@ -2270,6 +2308,138 @@ public final class Scenes {
 
             if (layerSave) {
                 canvas.restore();
+            }
+        }
+
+
+        private static String gujaratiDigits(String value) {
+            final String digits = "૦૧૨૩૪૫૬૭૮૯";
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < value.length(); i++) {
+                char ch = value.charAt(i);
+                out.append(ch >= '0' && ch <= '9' ? digits.charAt(ch - '0') : ch);
+            }
+            return out.toString();
+        }
+
+        private void drawGujaratiAnalogClock(Canvas canvas, int w, int h, Context ctx) {
+            int theme = Math.max(0, Math.min(3,
+                    prefs(ctx).getInt("gujarati_clock_theme", 0)));
+            int bg = theme == 2 ? 0xFFF5F5F2 : theme == 1 ? 0xFF0D1B2A
+                    : theme == 3 ? 0xFF1B1030 : 0xFF080B12;
+            int fg = theme == 2 ? 0xFF171717 : 0xFFF5F7FF;
+            int muted = theme == 2 ? 0xFF666666 : 0xFFB8C1D1;
+            int accent = theme == 2 ? 0xFFE63946 : theme == 1 ? 0xFFFFD166
+                    : theme == 3 ? 0xFF2EE6A6 : 0xFFFF8A32;
+            float unit = Math.min(w / 960f, h / 540f);
+            float cx = w * 0.5f;
+            float cy = h * 0.43f;
+            float radius = Math.min(w * 0.285f, h * 0.345f);
+
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(Color.argb(42, 0, 0, 0));
+            p.setShadowLayer(18f * unit, 0, 5f * unit, Color.argb(90, 0, 0, 0));
+            canvas.drawCircle(cx, cy, radius + 7f * unit, p);
+            p.clearShadowLayer();
+            p.setColor(Color.argb(48, 255, 255, 255));
+            canvas.drawCircle(cx, cy, radius + 2f * unit, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1.5f, 1.5f * unit));
+            p.setColor(Color.argb(115, 255, 255, 255));
+            canvas.drawCircle(cx, cy, radius, p);
+            p.setStyle(Paint.Style.FILL);
+
+            for (int i = 0; i < 60; i++) {
+                double a = Math.toRadians(i * 6.0 - 90.0);
+                float inner = radius - (i % 5 == 0 ? 17f : 7f) * unit;
+                float outer = radius - 3f * unit;
+                p.setColor(i % 5 == 0 ? fg : Color.argb(105, fg, fg, fg));
+                p.setStrokeWidth((i % 5 == 0 ? 2.7f : 1.1f) * unit);
+                p.setStrokeCap(Paint.Cap.ROUND);
+                canvas.drawLine(cx + (float)Math.cos(a) * inner, cy + (float)Math.sin(a) * inner,
+                        cx + (float)Math.cos(a) * outer, cy + (float)Math.sin(a) * outer, p);
+            }
+
+            p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setTextSize(34f * unit);
+            p.setColor(fg);
+            for (int n = 1; n <= 12; n++) {
+                double a = Math.toRadians(n * 30.0 - 90.0);
+                float rr = radius - 39f * unit;
+                p.setTextSize((n % 3 == 0 ? 39f : 33f) * unit);
+                p.setColor(n % 3 == 0 ? accent : fg);
+                canvas.drawText(gujaratiDigits(Integer.toString(n)),
+                        cx + (float)Math.cos(a) * rr,
+                        cy + (float)Math.sin(a) * rr + 12f * unit, p);
+            }
+
+            java.util.Calendar now = java.util.Calendar.getInstance();
+            float sec = now.get(java.util.Calendar.SECOND)
+                    + now.get(java.util.Calendar.MILLISECOND) / 1000f;
+            float minute = now.get(java.util.Calendar.MINUTE) + sec / 60f;
+            float hour = (now.get(java.util.Calendar.HOUR) % 12) + minute / 60f;
+            canvas.save();
+            canvas.rotate(hour * 30f, cx, cy);
+            p.setColor(fg); p.setStrokeWidth(9f * unit); p.setStrokeCap(Paint.Cap.ROUND);
+            canvas.drawLine(cx, cy + 9f * unit, cx, cy - radius * 0.48f, p);
+            canvas.restore();
+            canvas.save();
+            canvas.rotate(minute * 6f, cx, cy);
+            p.setStrokeWidth(5f * unit);
+            canvas.drawLine(cx, cy + 12f * unit, cx, cy - radius * 0.68f, p);
+            canvas.restore();
+            canvas.save();
+            canvas.rotate(sec * 6f, cx, cy);
+            p.setColor(accent); p.setStrokeWidth(2.2f * unit);
+            canvas.drawLine(cx, cy + 23f * unit, cx, cy - radius * 0.76f, p);
+            canvas.restore();
+            p.setColor(accent); canvas.drawCircle(cx, cy, 7f * unit, p);
+            p.setColor(fg); canvas.drawCircle(cx, cy, 2.8f * unit, p);
+
+            String[] weekdays = {"રવિવાર","સોમવાર","મંગળવાર","બુધવાર","ગુરુવાર","શુક્રવાર","શનિવાર"};
+            String[] months = {"જાન્યુઆરી","ફેબ્રુઆરી","માર્ચ","એપ્રિલ","મે","જૂન","જુલાઈ","ઓગસ્ટ","સપ્ટેમ્બર","ઓક્ટોબર","નવેમ્બર","ડિસેમ્બર"};
+            String date = weekdays[now.get(java.util.Calendar.DAY_OF_WEEK) - 1] + ", "
+                    + gujaratiDigits(Integer.toString(now.get(java.util.Calendar.DAY_OF_MONTH)))
+                    + " " + months[now.get(java.util.Calendar.MONTH)] + " "
+                    + gujaratiDigits(Integer.toString(now.get(java.util.Calendar.YEAR)));
+            float textY = cy + radius + 45f * unit;
+            p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setTextSize(21f * unit);
+            p.setColor(fg);
+            p.setShadowLayer(4f * unit, 0, 1f * unit, Color.BLACK);
+            canvas.drawText(date, cx, textY, p);
+
+            if (weatherTemp != null && !weatherTemp.isEmpty()) {
+                String desc = gujaratiWeatherDescription(weatherCode);
+                String weatherLine = gujaratiDigits(weatherTemp.replace("°", "")) + "°"
+                        + (desc.isEmpty() ? "" : "   " + desc);
+                p.setTextSize(19f * unit);
+                p.setColor(accent);
+                canvas.drawText(weatherLine, cx, textY + 32f * unit, p);
+            } else {
+                p.setTextSize(17f * unit);
+                p.setColor(muted);
+                canvas.drawText("હવામાનની માહિતી મળી રહી છે…", cx, textY + 32f * unit, p);
+            }
+            p.clearShadowLayer();
+        }
+
+        private String gujaratiWeatherDescription(int code) {
+            switch (code) {
+                case 0: return "ચોખ્ખું આકાશ";
+                case 1: return "મોટેભાગે ચોખ્ખું";
+                case 2: return "આંશિક વાદળછાયું";
+                case 3: return "વાદળછાયું";
+                case 45: case 48: return "ધુમ્મસ";
+                case 51: case 53: case 55: case 56: case 57: return "ઝરમર વરસાદ";
+                case 61: case 63: case 80: case 81: return "વરસાદ";
+                case 65: case 82: return "ભારે વરસાદ";
+                case 66: case 67: return "કરા સાથે વરસાદ";
+                case 71: case 73: case 75: case 77: case 85: case 86: return "બરફવર્ષા";
+                case 95: case 96: case 99: return "ગાજવીજ સાથે વરસાદ";
+                default: return "";
             }
         }
 

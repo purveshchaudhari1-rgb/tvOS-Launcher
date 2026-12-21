@@ -131,7 +131,8 @@ fn compute_json(
     let mut next = windows.get(idx + 1).map(|w| (w.name.clone(), w.start_jd, w.end_jd));
     if next.is_none() {
         let next_local = julian::jd_to_datetime(
-            julian::midnight_jd(year, month, day, offset) + offset as f64 / 86400.0 + 1.0
+            julian::midnight_jd(window_date.0, window_date.1, window_date.2, offset)
+                + offset as f64 / 86400.0 + 1.0
         );
         let next_sun = sun::compute_sun_data(next_local.year, next_local.month, next_local.day, lat, lon, alt, offset);
         if next_sun.sunrise_jd.is_finite() && next_sun.sunset_jd.is_finite() {

@@ -1,3 +1,5 @@
+<!-- Fork modification notice: this derivative adds a Gujarati Panchang engine; see LICENSE and THIRD_PARTY_NOTICES.md. -->
+
 # tvOS Launcher (`v2.5.0`)
 
 > 🇹🇷 **Türkçe dokümantasyon ve kurulum rehberi için:** **[README_TR.md (Türkçe)](README_TR.md)**  

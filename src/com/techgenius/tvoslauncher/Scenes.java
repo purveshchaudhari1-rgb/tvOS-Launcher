@@ -2006,7 +2006,8 @@ public final class Scenes {
 
             Spec sp = ls.spec;
             if (!classicClockOnlyMode) {
-                // A selected video is rendered by the TextureView underneath this scene layer.
+                // Video is rendered by the TextureView underneath this layer. Do not paint
+                // the selected scene's old wallpaper OR its tint/shade over the video.
                 String videoScope = isScenesLook(getContext())
                         ? CustomMedia.SCOPE_SCENE : CustomMedia.SCOPE_CLASSIC;
                 boolean hasVideoWallpaper = !CustomMedia.getVideoWallpaperUri(
@@ -2018,23 +2019,23 @@ public final class Scenes {
                     } else {
                         drawCenterCrop(canvas, ls.bg, w, h);
                     }
-                }
 
-                // 2. Scene shade gradient
-                if ("water".equals(sp.id)) {
-                    shadePaint.setShader(new LinearGradient(0, 0, 0, h,
-                            new int[]{Color.argb(56, 14, 22, 40), Color.argb(15, 14, 22, 40), Color.argb(128, 0, 0, 0)},
-                            new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
-                } else if ("dawn".equals(sp.id)) {
-                    shadePaint.setShader(new LinearGradient(0, 0, 0, h,
-                            new int[]{Color.argb(66, 30, 18, 12), Color.argb(20, 30, 18, 12), Color.argb(128, 0, 0, 0)},
-                            new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
-                } else {
-                    shadePaint.setShader(new LinearGradient(0, 0, 0, h,
-                            new int[]{Color.TRANSPARENT, Color.TRANSPARENT, Color.argb(128, 0, 0, 0)},
-                            new float[]{0f, 0.60f, 1f}, Shader.TileMode.CLAMP));
+                    // Scene tint is only appropriate for the built-in scene background.
+                    if ("water".equals(sp.id)) {
+                        shadePaint.setShader(new LinearGradient(0, 0, 0, h,
+                                new int[]{Color.argb(56, 14, 22, 40), Color.argb(15, 14, 22, 40), Color.argb(128, 0, 0, 0)},
+                                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+                    } else if ("dawn".equals(sp.id)) {
+                        shadePaint.setShader(new LinearGradient(0, 0, 0, h,
+                                new int[]{Color.argb(66, 30, 18, 12), Color.argb(20, 30, 18, 12), Color.argb(128, 0, 0, 0)},
+                                new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
+                    } else {
+                        shadePaint.setShader(new LinearGradient(0, 0, 0, h,
+                                new int[]{Color.TRANSPARENT, Color.TRANSPARENT, Color.argb(128, 0, 0, 0)},
+                                new float[]{0f, 0.60f, 1f}, Shader.TileMode.CLAMP));
+                    }
+                    canvas.drawRect(0, 0, w, h, shadePaint);
                 }
-                canvas.drawRect(0, 0, w, h, shadePaint);
             }
 
             if (lockScreenMode && isGujaratiLockClock(getContext())) {

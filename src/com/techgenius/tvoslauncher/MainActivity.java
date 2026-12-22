@@ -485,9 +485,9 @@ public class MainActivity extends Activity {
         resumed = true;
         activeInstance = this;
         clearLaunchDim();
-        updatePanchang();
+        if (Panchang.isEnabled(this)) updatePanchang();
         handler.removeCallbacks(panchangTick);
-        handler.postDelayed(panchangTick, 30 * 60 * 1000L);
+        if (Panchang.isEnabled(this)) handler.postDelayed(panchangTick, 30 * 60 * 1000L);
         boolean resumedFromBackground = wasStopped;
         wasStopped = false;
         boolean wasReturningFromSettings = returningFromSettings;
@@ -1070,7 +1070,7 @@ public class MainActivity extends Activity {
             if (panchangCard != null) panchangCard.setVisibility(View.GONE);
             return;
         }
-        if (panchangCard != null) panchangCard.setVisibility(View.VISIBLE);
+        if (panchangCard != null) panchangCard.setVisibility(Panchang.isEnabled(this) ? View.VISIBLE : View.GONE);
         boolean bigClock = Scenes.isClassicBigClockEnabled(this);
         if (timeChipView != null) {
             timeChipView.setVisibility(bigClock ? View.GONE : View.VISIBLE);
@@ -5728,7 +5728,7 @@ public class MainActivity extends Activity {
     };
 
     void updatePanchang() {
-        if (panchangCard == null || !resumed || Scenes.isScenesLook(this)) return;
+        if (panchangCard == null || !resumed || Scenes.isScenesLook(this) || !Panchang.isEnabled(this)) return;
         Panchang.refresh(this, data -> {
             if (panchangCard == null || data == null || !resumed) return;
             panchangCard.setData(data);

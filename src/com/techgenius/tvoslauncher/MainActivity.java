@@ -1272,6 +1272,11 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(tileW, ViewGroup.LayoutParams.WRAP_CONTENT);
             if (!startNewRow) lp.leftMargin = gap;
             row.addView(makeCell(shown.get(i), i, inDockRow, tileW, tileH, radius, labelH), lp);
+            // The top app row is the reliable DPAD entry point to the always-visible Island.
+            if (i < cols && sceneHome != null && sceneHome.islandPillView != null) {
+                View focusTile = tiles.get(i);
+                focusTile.setNextFocusUpId(sceneHome.islandPillView.getId());
+            }
         }
         content.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
     }

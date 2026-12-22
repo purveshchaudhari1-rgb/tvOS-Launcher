@@ -3333,15 +3333,20 @@ public class SettingsActivity extends Activity {
         row(I18n.resourceString(SettingsActivity.this, R.string.text_choose_live_wallpaper),
                 () -> I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_home_hint),
                 () -> {
-                    Intent intent = new Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER");
+                    // Do not gate this system chooser with resolveActivity(): Android TV
+                    // package-visibility rules can return null even when the system handler exists.
                     try {
-                        if (intent.resolveActivity(getPackageManager()) != null) {
-                            startActivity(intent);
-                        } else {
+                        Intent chooser = new Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER");
+                        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(chooser);
+                    } catch (Exception liveChooserError) {
+                        // Some TV builds expose only the general wallpaper picker.
+                        try {
+                            Intent fallback = new Intent("android.intent.action.SET_WALLPAPER");
+                            startActivity(fallback);
+                        } catch (Exception fallbackError) {
                             showStatusMsg(I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_unavailable));
                         }
-                    } catch (Exception e) {
-                        showStatusMsg(I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_unavailable));
                     }
                 });
 

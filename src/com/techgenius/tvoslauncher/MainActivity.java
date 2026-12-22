@@ -1047,6 +1047,8 @@ public class MainActivity extends Activity {
         plp.leftMargin = dockOuter;
         root.addView(panchangCard, plp);
         root.addView(sceneHome.overlay, match());
+        // Dynamic Island must remain visible in both Classic and Scenes home layouts.
+        root.addView(sceneHome.islandOverlay, match());
 
         launchDimView = new View(this) {
             @Override public boolean hasOverlappingRendering() { return false; }

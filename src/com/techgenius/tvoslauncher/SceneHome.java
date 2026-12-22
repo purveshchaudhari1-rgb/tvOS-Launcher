@@ -475,6 +475,7 @@ final class SceneHome {
 
         final LinearLayout islandPill = new LinearLayout(host);
         islandPillView = islandPill;
+        islandPill.setId(View.generateViewId());
         islandPill.setOrientation(LinearLayout.VERTICAL);
         islandPill.setGravity(Gravity.CENTER);
         islandPill.setPadding(dp(20), dp(9), dp(20), dp(9));
@@ -4153,7 +4154,8 @@ final class SceneHome {
                     } else if (isDashboardShowing() && !dashboardCards.isEmpty()) {
                         focusRememberedDashboardCard();
                     } else {
-                        moonBtn.requestFocus();
+                        if (islandPillView != null) islandPillView.requestFocus();
+                        else moonBtn.requestFocus();
                     }
                 }
                 return true;

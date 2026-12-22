@@ -157,6 +157,43 @@ final class PanchangView extends View {
         }
     }
 
+    @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        float widest = title.measureText("આજનું પંચાંગ");
+        SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, d MMMM yyyy", new Locale("gu", "IN"));
+        dateFormat.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+        body.setTextSize(dp(12));
+        widest = Math.max(widest, body.measureText(dateFormat.format(new Date())));
+        body.setTextSize(dp(14));
+        if (data != null) {
+            String festival = festivalGujarati(data.optString("festival", ""));
+            if (!festival.isEmpty()) widest = Math.max(widest, body.measureText("વિશેષ: " + festival));
+            widest = Math.max(widest, body.measureText("તિથિ: " + tithiGujarati(
+                    data.optInt("tithiNumber", 0), data.optString("paksha", ""))));
+            widest = Math.max(widest, body.measureText("હાલનું: " +
+                    choghadiyaGujarati(data.optString("currentName", ""))));
+            widest = Math.max(widest, muted.measureText(data.optString("currentStart", "--:--") +
+                    " – " + data.optString("currentEnd", "--:--")) + dp(12));
+            widest = Math.max(widest, body.measureText("આગળનું: " +
+                    choghadiyaGujarati(data.optString("nextName", ""))));
+            widest = Math.max(widest, muted.measureText(data.optString("nextStart", "--:--") +
+                    " – " + data.optString("nextEnd", "--:--")) + dp(12));
+            SimpleDateFormat syncFormat = new SimpleDateFormat("HH:mm", Locale.ROOT);
+            syncFormat.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+            long synced = data.optLong("syncedAt", 0);
+            String syncText = synced > 0
+                    ? (data.optBoolean("stale", false) ? "છેલ્લો સાચો ડેટા: " : "સિંક: ") +
+                        syncFormat.format(new Date(synced))
+                    : "સિંકની રાહમાં";
+            widest = Math.max(widest, muted.measureText(syncText));
+        } else {
+            widest = Math.max(widest, muted.measureText("પંચાંગ માહિતી મેળવી રહ્યા છીએ…"));
+        }
+        int desiredWidth = (int) Math.ceil(widest) + dp(32);
+        int width = resolveSize(desiredWidth, widthMeasureSpec);
+        int height = resolveSize(dp(230), heightMeasureSpec);
+        setMeasuredDimension(width, height);
+    }
+
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         float x = dp(16), y = dp(25);

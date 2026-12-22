@@ -178,6 +178,7 @@ public class MainActivity extends Activity {
 
     FrameLayout root;
     ImageView wallView;
+    VideoWallpaperView videoWallpaperView;
     AnimatedWallpaperView animatedWallpaperView;
     /** Top shelf carousel: two crossfading backdrops + info panel. */
     ImageView heroBack, heroFront;
@@ -485,6 +486,7 @@ public class MainActivity extends Activity {
         }
         resumed = true;
         activeInstance = this;
+        refreshVideoWallpaper();
         clearLaunchDim();
         if (Panchang.isEnabled(this)) updatePanchang();
         handler.removeCallbacks(panchangTick);
@@ -737,13 +739,16 @@ public class MainActivity extends Activity {
         // soft; a slow drift keeps it alive without a per-frame blur on this weak GPU.
         wallView = new ImageView(this);
         wallView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        videoWallpaperView = new VideoWallpaperView(this);
         animatedWallpaperView = new AnimatedWallpaperView(this, CustomMedia.SCOPE_CLASSIC);
         wallStyle = Profiles.homePrefs(this).getString("wallpaper", "photo:tessellated-pavement.jpg");
         if (!Scenes.isScenesLook(this)) {
             setWallpaper(wallStyle);
         }
         root.addView(wallView, match());
+        root.addView(videoWallpaperView, match());
         root.addView(animatedWallpaperView, match());
+        refreshVideoWallpaper();
 
         sceneHome = new SceneHome(this);
         root.addView(sceneHome.sceneView, match());
@@ -1468,10 +1473,9 @@ public class MainActivity extends Activity {
         Bitmap oldWp = wallView.getDrawable() instanceof BitmapDrawable
                 ? ((BitmapDrawable) wallView.getDrawable()).getBitmap() : null;
         wallView.setImageBitmap(wp);
+        refreshVideoWallpaper();
         if (animatedWallpaperView != null) {
             animatedWallpaperView.setStyle(CustomMedia.getBuiltInAnimatedWallpaperStyle(this));
-            animatedWallpaperView.setVisibility(CustomMedia.isBuiltInAnimatedWallpaperEnabled(
-                    this, CustomMedia.SCOPE_CLASSIC) ? View.VISIBLE : View.GONE);
         }
         if (sceneHome != null) {
             sceneHome.sceneView.setClassicWallpaperBitmap(wp);
@@ -1482,6 +1486,28 @@ public class MainActivity extends Activity {
         if (!Scenes.isScenesLook(this) && (!heroShown || heroBlur == null)) glassBg = wallBlur;
         if (oldBlur != null && oldBlur != wallBlur && !oldBlur.isRecycled()) oldBlur.recycle();
         invalidateGlass();
+    }
+
+    private void refreshVideoWallpaper() {
+        if (videoWallpaperView == null) return;
+        boolean scenes = Scenes.isScenesLook(this);
+        String scope = scenes ? CustomMedia.SCOPE_SCENE : CustomMedia.SCOPE_CLASSIC;
+        String saved = CustomMedia.getVideoWallpaperUri(this, scope);
+        Uri uri = null;
+        if (saved != null && !saved.isEmpty()) {
+            try { uri = Uri.parse(saved); } catch (Exception ignored) { }
+        }
+        videoWallpaperView.setVideoUri(uri);
+        videoWallpaperView.setVisibility(uri == null ? View.GONE : View.VISIBLE);
+        if (!scenes && wallView != null) wallView.setVisibility(uri == null ? View.VISIBLE : View.GONE);
+        if (animatedWallpaperView != null) {
+            animatedWallpaperView.setStyle(CustomMedia.getBuiltInAnimatedWallpaperStyle(this));
+            animatedWallpaperView.setVisibility(uri == null
+                    && !scenes
+                    && CustomMedia.isBuiltInAnimatedWallpaperEnabled(this, CustomMedia.SCOPE_CLASSIC)
+                    ? View.VISIBLE : View.GONE);
+        }
+        if (sceneHome != null && sceneHome.sceneView != null) sceneHome.sceneView.invalidate();
     }
 
     void invalidateGlass() {

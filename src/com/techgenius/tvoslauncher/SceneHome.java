@@ -63,6 +63,8 @@ final class SceneHome {
     LinearLayout searchBtn;
     ImageView searchIcon;
     LinearLayout moonBtn;
+    /** Focus anchor for TV remote navigation to/from the Dynamic Island. */
+    View islandPillView;
     ImageView moonIcon;
     TextView moonText;
 
@@ -472,6 +474,7 @@ final class SceneHome {
         islandWrap.setClipToPadding(false);
 
         final LinearLayout islandPill = new LinearLayout(host);
+        islandPillView = islandPill;
         islandPill.setOrientation(LinearLayout.VERTICAL);
         islandPill.setGravity(Gravity.CENTER);
         islandPill.setPadding(dp(20), dp(9), dp(20), dp(9));
@@ -3967,7 +3970,7 @@ final class SceneHome {
         boolean whoVisible = whoBar != null && whoBar.getVisibility() == View.VISIBLE;
         boolean wxVisible = weatherBtn != null && weatherBtn.getVisibility() == View.VISIBLE;
         boolean searchVisible = searchBtn != null && searchBtn.getVisibility() == View.VISIBLE;
-        if (f == whoBar || f == weatherBtn || f == searchBtn || f == moonBtn) {
+        if (f == whoBar || f == weatherBtn || f == searchBtn || f == moonBtn || f == islandPillView) {
             if (k == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (down) {
                     if (f == whoBar) {
@@ -3978,6 +3981,9 @@ final class SceneHome {
                         if (searchVisible) searchBtn.requestFocus();
                         else moonBtn.requestFocus();
                     } else if (f == searchBtn) {
+                        if (islandPillView != null) islandPillView.requestFocus();
+                        else moonBtn.requestFocus();
+                    } else if (f == islandPillView) {
                         moonBtn.requestFocus();
                     }
                 }
@@ -3986,6 +3992,11 @@ final class SceneHome {
             if (k == KeyEvent.KEYCODE_DPAD_LEFT) {
                 if (down) {
                     if (f == moonBtn) {
+                        if (islandPillView != null) islandPillView.requestFocus();
+                        else if (searchVisible) searchBtn.requestFocus();
+                        else if (wxVisible) weatherBtn.requestFocus();
+                        else if (whoVisible) whoBar.requestFocus();
+                    } else if (f == islandPillView) {
                         if (searchVisible) searchBtn.requestFocus();
                         else if (wxVisible) weatherBtn.requestFocus();
                         else if (whoVisible) whoBar.requestFocus();

@@ -1010,6 +1010,18 @@ public class SettingsActivity extends Activity {
         row(I18n.resourceString(SettingsActivity.this, R.string.text_home_screen_widget_settings),
                 () -> (HomeDashboard.isEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off)) + "  ›",
                 () -> openSubMenu("home_dashboard"));
+        row("ગુજરાતી પંચાંગ કાર્ડ",
+                () -> Panchang.isEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off),
+                () -> {
+                    boolean enabled = !Panchang.isEnabled(this);
+                    Panchang.setEnabled(this, enabled);
+                    MainActivity active = MainActivity.activeInstance;
+                    if (active != null) {
+                        active.syncClassicClockAndWeatherUi();
+                        if (enabled) active.updatePanchang();
+                    }
+                    rebuildMainRows();
+                });
 
         section(I18n.resourceString(SettingsActivity.this, R.string.text_dock));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_dock_size),

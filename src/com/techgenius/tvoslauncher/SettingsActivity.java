@@ -3329,6 +3329,23 @@ public class SettingsActivity extends Activity {
                     rebuildMainRows();
                 });
 
+        section(I18n.resourceString(SettingsActivity.this, R.string.text_builtin_animated_wallpaper));
+        row(I18n.resourceString(SettingsActivity.this, R.string.text_builtin_animated_wallpaper),
+                () -> CustomMedia.isBuiltInAnimatedWallpaperEnabled(this, scope)
+                        ? I18n.resourceString(SettingsActivity.this, R.string.text_enabled)
+                        : I18n.resourceString(SettingsActivity.this, R.string.text_disabled),
+                () -> {
+                    boolean enabled = !CustomMedia.isBuiltInAnimatedWallpaperEnabled(this, scope);
+                    CustomMedia.setBuiltInAnimatedWallpaperEnabled(this, scope, enabled);
+                    rebuildMainRows();
+                });
+        row(I18n.resourceString(SettingsActivity.this, R.string.text_animated_wallpaper_style),
+                () -> CustomMedia.getBuiltInAnimatedWallpaperStyleLabel(this),
+                () -> {
+                    CustomMedia.cycleBuiltInAnimatedWallpaperStyle(this);
+                    rebuildMainRows();
+                });
+
         section(I18n.resourceString(SettingsActivity.this, R.string.text_system_live_wallpaper));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_choose_live_wallpaper),
                 () -> I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_home_hint),
@@ -5740,15 +5757,17 @@ public class SettingsActivity extends Activity {
         row(I18n.resourceString(SettingsActivity.this, R.string.text_choose_live_wallpaper),
                 () -> I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_home_hint),
                 () -> {
-                    Intent intent = new Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER");
                     try {
-                        if (intent.resolveActivity(getPackageManager()) != null) {
-                            startActivity(intent);
-                        } else {
+                        Intent intent = new Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER");
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                    } catch (Exception liveChooserError) {
+                        try {
+                            Intent fallback = new Intent("android.intent.action.SET_WALLPAPER");
+                            startActivity(fallback);
+                        } catch (Exception fallbackError) {
                             showStatusMsg(I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_unavailable));
                         }
-                    } catch (Exception e) {
-                        showStatusMsg(I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_unavailable));
                     }
                 });
 

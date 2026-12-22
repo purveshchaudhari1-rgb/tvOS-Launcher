@@ -131,6 +131,21 @@ public final class CustomMedia {
         return c.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
+    // User-selected local video wallpaper (content URI permission is persisted by SettingsActivity).
+    public static void setVideoWallpaperUri(Context c, String scope, String uri) {
+        if (c == null || scope == null) return;
+        prefs(c).edit().putString("video_wallpaper_uri_" + scope, uri == null ? "" : uri).apply();
+    }
+
+    public static String getVideoWallpaperUri(Context c, String scope) {
+        if (c == null || scope == null) return "";
+        return prefs(c).getString("video_wallpaper_uri_" + scope, "");
+    }
+
+    public static void clearVideoWallpaperUri(Context c, String scope) {
+        setVideoWallpaperUri(c, scope, "");
+    }
+
     // Built-in animated home wallpaper; stored separately per home layout.
     public static boolean isBuiltInAnimatedWallpaperEnabled(Context c, String scope) {
         return c != null && prefs(c).getBoolean("builtin_animated_" + scope, false);

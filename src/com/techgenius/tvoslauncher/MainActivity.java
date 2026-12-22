@@ -786,6 +786,8 @@ public class MainActivity extends Activity {
                 float wa = weatherAlpha();
                 if (Math.abs(weatherCard.getAlpha() - wa) > 0.005f) weatherCard.setAlpha(wa);
             }
+            // Keep the Panchang card in the same vertical scroll coordinate as the home shelf.
+            if (panchangCard != null) panchangCard.setTranslationY(-y);
             int dockMaxY = shelfH + tileH + 2 * dockPadV;
             if (dockRow != null && (y < dockMaxY || oy < dockMaxY)) {
                 dockRow.invalidate();

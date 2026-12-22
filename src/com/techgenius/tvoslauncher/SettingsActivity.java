@@ -50,6 +50,8 @@ import java.util.Set;
  *   green circular checkboxes, in-place hold-OK scene reordering, and bottom hint bar.
  */
 public class SettingsActivity extends Activity {
+    private static final int REQ_VIDEO_WALLPAPER = 7642;
+    private String pendingVideoWallpaperScope = CustomMedia.SCOPE_CLASSIC;
 
     static volatile boolean sIsForeground = false;
 
@@ -3346,6 +3348,21 @@ public class SettingsActivity extends Activity {
                     rebuildMainRows();
                 });
 
+        row("Choose Video Wallpaper",
+                () -> CustomMedia.getVideoWallpaperUri(this, scope).isEmpty() ? "No video selected" : "Video selected · Loop",
+                () -> {
+                    pendingVideoWallpaperScope = scope;
+                    Intent pickVideo = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pickVideo.addCategory(Intent.CATEGORY_OPENABLE);
+                    pickVideo.setType("video/*");
+                    pickVideo.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    try {
+                        startActivityForResult(pickVideo, REQ_VIDEO_WALLPAPER);
+                    } catch (Exception e) {
+                        showStatusMsg("No video picker is available on this TV.");
+                    }
+                });
+
         section(I18n.resourceString(SettingsActivity.this, R.string.text_system_live_wallpaper));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_choose_live_wallpaper),
                 () -> I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_home_hint),
@@ -6615,6 +6632,18 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_VIDEO_WALLPAPER) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                android.net.Uri uri = data.getData();
+                try {
+                    getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (Exception ignored) { }
+                CustomMedia.setVideoWallpaperUri(this, pendingVideoWallpaperScope, uri.toString());
+                rebuildMainRows();
+                showStatusMsg("Video wallpaper selected. It will loop silently on the home screen.");
+            }
+            return;
+        }
         CustomMedia.onActivityResult(requestCode, resultCode, data);
     }
 

@@ -1006,6 +1006,39 @@ public class SettingsActivity extends Activity {
                     selectSection(LOOK_SCENES, true, 1);
                 });
 
+        section("TV Screensaver");
+        row("Screensaver style",
+                () -> TvScreensaverView.styleLabel(this),
+                () -> {
+                    int selected = getSharedPreferences(TvScreensaverView.PREFS, MODE_PRIVATE)
+                            .getInt(TvScreensaverView.STYLE_KEY, 3);
+                    new AlertDialog.Builder(this)
+                            .setTitle("Choose TV screensaver")
+                            .setSingleChoiceItems(TvScreensaverView.STYLE_NAMES, selected, (dialog, which) -> {
+                                getSharedPreferences(TvScreensaverView.PREFS, MODE_PRIVATE).edit()
+                                        .putInt(TvScreensaverView.STYLE_KEY, which).apply();
+                                dialog.dismiss();
+                                rebuildMainRows();
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                });
+        row("Enable as Android TV screensaver",
+                () -> "Set selected style as system screensaver",
+                () -> {
+                    String component = getPackageName() + "/.TvScreensaverService";
+                    try {
+                        Settings.Secure.putString(getContentResolver(), "screensaver_components", component);
+                        Settings.Secure.putInt(getContentResolver(), "screensaver_enabled", 1);
+                        Settings.Secure.putInt(getContentResolver(), "screensaver_activate_on_sleep", 1);
+                        Toast.makeText(this, "TV screensaver enabled", Toast.LENGTH_LONG).show();
+                    } catch (SecurityException denied) {
+                        Toast.makeText(this, "Allow WRITE_SECURE_SETTINGS for tvOS Launcher, then try again", Toast.LENGTH_LONG).show();
+                        try { startActivity(new Intent("android.settings.DREAM_SETTINGS")); }
+                        catch (Exception ignored) { }
+                    }
+                });
+
         section(I18n.resourceString(SettingsActivity.this, R.string.text_home_screen_widgets));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_home_screen_widget_settings),
                 () -> (HomeDashboard.isEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off)) + "  ›",

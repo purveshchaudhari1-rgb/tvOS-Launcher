@@ -178,6 +178,7 @@ public class MainActivity extends Activity {
 
     FrameLayout root;
     ImageView wallView;
+    AnimatedWallpaperView animatedWallpaperView;
     /** Top shelf carousel: two crossfading backdrops + info panel. */
     ImageView heroBack, heroFront;
     View heroScrim, shade;
@@ -736,11 +737,13 @@ public class MainActivity extends Activity {
         // soft; a slow drift keeps it alive without a per-frame blur on this weak GPU.
         wallView = new ImageView(this);
         wallView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        animatedWallpaperView = new AnimatedWallpaperView(this, CustomMedia.SCOPE_CLASSIC);
         wallStyle = Profiles.homePrefs(this).getString("wallpaper", "photo:tessellated-pavement.jpg");
         if (!Scenes.isScenesLook(this)) {
             setWallpaper(wallStyle);
         }
         root.addView(wallView, match());
+        root.addView(animatedWallpaperView, match());
 
         sceneHome = new SceneHome(this);
         root.addView(sceneHome.sceneView, match());
@@ -1465,6 +1468,11 @@ public class MainActivity extends Activity {
         Bitmap oldWp = wallView.getDrawable() instanceof BitmapDrawable
                 ? ((BitmapDrawable) wallView.getDrawable()).getBitmap() : null;
         wallView.setImageBitmap(wp);
+        if (animatedWallpaperView != null) {
+            animatedWallpaperView.setStyle(CustomMedia.getBuiltInAnimatedWallpaperStyle(this));
+            animatedWallpaperView.setVisibility(CustomMedia.isBuiltInAnimatedWallpaperEnabled(
+                    this, CustomMedia.SCOPE_CLASSIC) ? View.VISIBLE : View.GONE);
+        }
         if (sceneHome != null) {
             sceneHome.sceneView.setClassicWallpaperBitmap(wp);
         }

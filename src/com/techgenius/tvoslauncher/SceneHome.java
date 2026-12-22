@@ -52,6 +52,8 @@ final class SceneHome {
     final MainActivity host;
     final Scenes.SceneView sceneView;
     final FrameLayout overlay;
+    /** Always-on-top home island layer, independent of the selected home layout. */
+    final FrameLayout islandOverlay;
     /** Continue-watching / QR-login popups shown above the Nuvio and Stremio dock tiles. */
     final List<WatchPopup> watchPopups = new ArrayList<>();
 
@@ -165,6 +167,9 @@ final class SceneHome {
         this.overlay = new FrameLayout(host);
         this.overlay.setClipChildren(false);
         this.overlay.setClipToPadding(false);
+        this.islandOverlay = new FrameLayout(host);
+        this.islandOverlay.setClipChildren(false);
+        this.islandOverlay.setClipToPadding(false);
 
         buildTopBar();
         buildKeepWatchingShelf();
@@ -560,7 +565,7 @@ final class SceneHome {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         islandLp.topMargin = dp(20);
-        overlay.addView(islandWrap, islandLp);
+        islandOverlay.addView(islandWrap, islandLp);
 
         FrameLayout.LayoutParams trlp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,

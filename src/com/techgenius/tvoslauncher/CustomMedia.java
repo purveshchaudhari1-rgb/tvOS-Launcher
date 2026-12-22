@@ -1123,6 +1123,8 @@ public final class CustomMedia {
                 cachedSceneWalls.put(s, activeBmp);
                 cachedSceneWallTs.put(s, ts);
             }
+            // A newly saved image wallpaper replaces the shared video wallpaper.
+            clearVideoWallpaperUri(c, SCOPE_SCENE);
             return true;
         } catch (Throwable t) {
             return false;
@@ -1354,6 +1356,8 @@ public final class CustomMedia {
                 cachedClassicWall = activeBmp;
                 cachedClassicWallTs = ts;
             }
+            // A newly saved image wallpaper replaces the shared video wallpaper.
+            clearVideoWallpaperUri(c, SCOPE_CLASSIC);
             return true;
         } catch (Throwable t) {
             return false;

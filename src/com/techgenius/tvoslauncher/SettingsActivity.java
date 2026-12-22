@@ -1008,6 +1008,21 @@ public class SettingsActivity extends Activity {
                     selectSection(LOOK_SCENES, true, 1);
                 });
 
+        section("Dynamic Island");
+        row("Show Dynamic Island on Home",
+                () -> SceneHome.isDynamicIslandEnabled(this)
+                        ? I18n.resourceString(SettingsActivity.this, R.string.status_on)
+                        : I18n.resourceString(SettingsActivity.this, R.string.status_off),
+                () -> {
+                    boolean enabled = !SceneHome.isDynamicIslandEnabled(this);
+                    SceneHome.setDynamicIslandEnabled(this, enabled);
+                    MainActivity active = MainActivity.activeInstance;
+                    if (active != null && active.sceneHome != null) {
+                        active.sceneHome.syncDynamicIslandVisibility();
+                    }
+                    rebuildMainRows();
+                });
+
         section("TV Screensaver");
         row("Screensaver style",
                 () -> TvScreensaverView.styleLabel(this),

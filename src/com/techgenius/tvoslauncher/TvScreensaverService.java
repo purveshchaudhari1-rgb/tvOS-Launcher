@@ -6,7 +6,7 @@ import android.service.dreams.DreamService;
 public final class TvScreensaverService extends DreamService {
     @Override public void onAttachedToWindow() {
         super.onAttachedToWindow();
-        setInteractive(false);
+        setInteractive(true);
         setFullscreen(true);
         setScreenBright(false);
         setContentView(new TvScreensaverView(this));

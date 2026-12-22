@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="text_builtin_animated_wallpaper">Built-in Animated Wallpaper</string>
+    <string name="text_animated_wallpaper_style">Animation Style</string>
     <string name="text_system_live_wallpaper">System Live Wallpaper</string>
     <string name="text_choose_live_wallpaper">Choose Live Wallpaper</string>
     <string name="text_live_wallpaper_home_hint">Set an installed animated wallpaper on the Android TV home screen</string>

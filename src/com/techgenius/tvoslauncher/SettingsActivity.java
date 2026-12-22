@@ -3333,7 +3333,7 @@ public class SettingsActivity extends Activity {
         row(I18n.resourceString(SettingsActivity.this, R.string.text_builtin_animated_wallpaper),
                 () -> CustomMedia.isBuiltInAnimatedWallpaperEnabled(this, scope)
                         ? I18n.resourceString(SettingsActivity.this, R.string.text_enabled)
-                        : I18n.resourceString(SettingsActivity.this, R.string.text_disabled),
+                        : "Off",
                 () -> {
                     boolean enabled = !CustomMedia.isBuiltInAnimatedWallpaperEnabled(this, scope);
                     CustomMedia.setBuiltInAnimatedWallpaperEnabled(this, scope, enabled);

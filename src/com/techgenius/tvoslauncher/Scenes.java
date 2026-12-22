@@ -1939,7 +1939,9 @@ public final class Scenes {
             if (w <= 0 || h <= 0) return;
             fullDstRect.set(0, 0, w, h);
 
-            if (prevId != null && crossfade < 1f && !classicClockOnlyMode
+            boolean animatedWallpaper = !classicClockOnlyMode
+                    && CustomMedia.isBuiltInAnimatedWallpaperEnabled(getContext(), CustomMedia.SCOPE_SCENE);
+            if (prevId != null && crossfade < 1f && !classicClockOnlyMode && !animatedWallpaper
                     && cachedFrameBmp != null && !cachedFrameBmp.isRecycled()
                     && nextFrameBmp != null && !nextFrameBmp.isRecycled()) {
                 bmpPaint.setAlpha(255);
@@ -1951,6 +1953,11 @@ public final class Scenes {
 
             LoadedScene cur = ensureLoaded(currentId);
             if (cur != null) {
+                if (animatedWallpaper) {
+                    drawScene(canvas, cur, w, h, 1f);
+                    postInvalidateDelayed(50L);
+                    return;
+                }
                 if (classicClockOnlyMode) {
                     drawScene(canvas, cur, w, h, 1f);
                     return;
@@ -1991,8 +1998,13 @@ public final class Scenes {
 
             Spec sp = ls.spec;
             if (!classicClockOnlyMode) {
-                // 1. Background image (center-crop)
-                drawCenterCrop(canvas, ls.bg, w, h);
+                // Built-in motion backgrounds are rendered in-process; image wallpaper remains untouched otherwise.
+                if (CustomMedia.isBuiltInAnimatedWallpaperEnabled(getContext(), CustomMedia.SCOPE_SCENE)) {
+                    AnimatedWallpaper.draw(canvas, w, h,
+                            CustomMedia.getBuiltInAnimatedWallpaperStyle(getContext()));
+                } else {
+                    drawCenterCrop(canvas, ls.bg, w, h);
+                }
 
                 // 2. Scene shade gradient
                 if ("water".equals(sp.id)) {

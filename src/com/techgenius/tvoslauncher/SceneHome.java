@@ -70,6 +70,25 @@ final class SceneHome {
 
     private static final String KEY_WEATHER_SHORTCUT = "home_weather_shortcut";
     private static final String KEY_SEARCH_SHORTCUT = "home_search_shortcut";
+    private static final String KEY_DYNAMIC_ISLAND_ENABLED = "dynamic_island_enabled";
+
+    static boolean isDynamicIslandEnabled(android.content.Context c) {
+        return c == null || Profiles.homePrefs(c).getBoolean(KEY_DYNAMIC_ISLAND_ENABLED, true);
+    }
+
+    static void setDynamicIslandEnabled(android.content.Context c, boolean enabled) {
+        if (c == null) return;
+        Profiles.homePrefs(c).edit().putBoolean(KEY_DYNAMIC_ISLAND_ENABLED, enabled).apply();
+    }
+
+    void syncDynamicIslandVisibility() {
+        if (islandOverlay != null) {
+            islandOverlay.setVisibility(isDynamicIslandEnabled(host) ? View.VISIBLE : View.GONE);
+            if (!isDynamicIslandEnabled(host) && islandPillView != null && islandPillView.hasFocus()) {
+                host.focusTop();
+            }
+        }
+    }
 
     static boolean isWeatherShortcutEnabled(android.content.Context c) {
         if (c == null) return true;
@@ -587,6 +606,7 @@ final class SceneHome {
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         islandLp.topMargin = dp(20);
         islandOverlay.addView(islandWrap, islandLp);
+        syncDynamicIslandVisibility();
 
         FrameLayout.LayoutParams trlp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,

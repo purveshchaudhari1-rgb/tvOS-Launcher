@@ -3363,7 +3363,7 @@ public class SettingsActivity extends Activity {
                     }
                 });
         if (!CustomMedia.getVideoWallpaperUri(this, scope).isEmpty()) {
-            row("Use Photo Wallpaper Instead", "Video wallpaper selected",
+            row("Use Photo Wallpaper Instead", () -> "Video wallpaper selected",
                     () -> {
                         CustomMedia.clearVideoWallpaperUri(this, scope);
                         rebuildMainRows();

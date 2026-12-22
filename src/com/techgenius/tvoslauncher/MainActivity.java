@@ -1275,7 +1275,9 @@ public class MainActivity extends Activity {
             // The top app row is the reliable DPAD entry point to the always-visible Island.
             if (i < cols && sceneHome != null && sceneHome.islandPillView != null) {
                 View focusTile = tiles.get(i);
+                if (focusTile.getId() == View.NO_ID) focusTile.setId(View.generateViewId());
                 focusTile.setNextFocusUpId(sceneHome.islandPillView.getId());
+                if (i == 0) sceneHome.islandPillView.setNextFocusDownId(focusTile.getId());
             }
         }
         content.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);

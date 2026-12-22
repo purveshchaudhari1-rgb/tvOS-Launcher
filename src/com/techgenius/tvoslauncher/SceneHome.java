@@ -4044,7 +4044,13 @@ final class SceneHome {
                 }
                 return true;
             }
-            if (k == KeyEvent.KEYCODE_DPAD_UP) return true;
+            if (k == KeyEvent.KEYCODE_DPAD_UP) {
+                if (down && f != islandPillView && islandPillView != null
+                        && islandPillView.getVisibility() == View.VISIBLE && islandPillView.isFocusable()) {
+                    islandPillView.requestFocus();
+                }
+                return true;
+            }
         }
 
         // Home Dashboard navigation

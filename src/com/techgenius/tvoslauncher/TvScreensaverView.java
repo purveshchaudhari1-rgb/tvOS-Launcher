@@ -75,6 +75,7 @@ public final class TvScreensaverView extends View {
                 digital(canvas, w * .38f, h * .57f, 112, 0xFFFFD88A);
                 label(canvas, currentWeather(), w * .72f, h * .43f, 20, 0xFFB8C2D0);
                 label(canvas, dateEnglish(), w * .72f, h * .52f, 19, 0xFFFFFFFF);
+                label(canvas, nextAlarm(), w * .72f, h * .61f, 18, 0xFFFFE8B0);
                 break;
             case 1:
                 analog(canvas, w * .30f, cy, Math.min(h * .31f, w * .20f), false);
@@ -169,6 +170,12 @@ public final class TvScreensaverView extends View {
         p.setStyle(Paint.Style.FILL); p.setColor(color); p.setTextSize(size*density);
         p.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL)); p.setTextAlign(Paint.Align.CENTER);
         c.drawText(value, x, y, p);
+    }
+
+    private String nextAlarm() {
+        String alarm = android.provider.Settings.System.getString(
+                getContext().getContentResolver(), "next_alarm_formatted");
+        return alarm == null || alarm.trim().isEmpty() ? "Alarm not set" : "Alarm · " + alarm;
     }
 
     private String currentWeather() {

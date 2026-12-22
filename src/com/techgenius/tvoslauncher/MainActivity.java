@@ -1036,12 +1036,12 @@ public class MainActivity extends Activity {
         wlp.leftMargin = dockOuter;
         root.addView(weatherCard, wlp);
 
-        // Compact Gujarati Panchang card, directly below Weather (fixed 320 × 230 dp).
+        // Compact Gujarati Panchang card; width wraps tightly to its longest text line.
         panchangCard = new PanchangView(this);
         panchangGlass = new LiquidGlass(dp(16), 0x2E000000, glassSource, screenW, screenH, unit).adaptive();
         panchangGlass.lens = dp(6);
         panchangCard.setBackground(panchangGlass);
-        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(dp(320), dp(230),
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(230),
                 Gravity.TOP | Gravity.START);
         plp.topMargin = dp(24 + WeatherView.COMPACT_H + 12);
         plp.leftMargin = dockOuter;

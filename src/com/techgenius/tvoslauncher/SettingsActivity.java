@@ -3285,6 +3285,22 @@ public class SettingsActivity extends Activity {
                     rebuildMainRows();
                 });
 
+        section(I18n.resourceString(SettingsActivity.this, R.string.text_system_live_wallpaper));
+        row(I18n.resourceString(SettingsActivity.this, R.string.text_choose_live_wallpaper),
+                () -> I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_home_hint),
+                () -> {
+                    Intent intent = new Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER");
+                    try {
+                        if (intent.resolveActivity(getPackageManager()) != null) {
+                            startActivity(intent);
+                        } else {
+                            showStatusMsg(I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_unavailable));
+                        }
+                    } catch (Exception e) {
+                        showStatusMsg(I18n.resourceString(SettingsActivity.this, R.string.text_live_wallpaper_unavailable));
+                    }
+                });
+
         wallpaperQualityRow();
         infoNote(I18n.resourceString(SettingsActivity.this, R.string.text_wallpaper_quality_hint));
 

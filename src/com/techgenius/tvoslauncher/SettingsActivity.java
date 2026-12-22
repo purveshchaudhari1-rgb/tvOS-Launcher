@@ -1023,6 +1023,17 @@ public class SettingsActivity extends Activity {
                             .setNegativeButton(android.R.string.cancel, null)
                             .show();
                 });
+        row("Start screensaver now",
+                () -> "Open the selected screensaver immediately",
+                () -> {
+                    try {
+                        Intent preview = new Intent(this, ScreensaverPreviewActivity.class);
+                        preview.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(preview);
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Unable to start screensaver", Toast.LENGTH_LONG).show();
+                    }
+                });
         row("Enable as Android TV screensaver",
                 () -> "Set selected style as system screensaver",
                 () -> {

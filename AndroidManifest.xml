@@ -127,6 +127,21 @@
             </intent-filter>
         </service>
 
+        <!-- User-selectable low-power Android TV screensaver. -->
+        <service
+            android:name=".TvScreensaverService"
+            android:exported="true"
+            android:label="tvOS Launcher Screensaver"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/tv_screensaver" />
+        </service>
+
         <!-- Presentation mode (ported from pb-marketer-tv): full-screen player + boot start. -->
         <activity
             android:name=".present.PresentationActivity"

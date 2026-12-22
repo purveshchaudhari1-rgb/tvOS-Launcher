@@ -3462,7 +3462,15 @@ public class MainActivity extends Activity {
                 if (down) focusBelowStatus();
                 return true;
             }
-            return k == KeyEvent.KEYCODE_DPAD_UP;
+            if (k == KeyEvent.KEYCODE_DPAD_UP) {
+                if (down && sceneHome != null && sceneHome.islandPillView != null
+                        && sceneHome.islandPillView.getVisibility() == View.VISIBLE
+                        && sceneHome.islandPillView.isFocusable()) {
+                    sceneHome.islandPillView.requestFocus();
+                }
+                return true;
+            }
+            return false;
         }
         if (f == weatherCard) {
             switch (k) {

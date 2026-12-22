@@ -551,7 +551,14 @@ final class SceneHome {
         FrameLayout.LayoutParams pillLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, dp(42), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         islandWrap.addView(islandPill, pillLp);
+        // A direct press on the Dynamic Island opens Recent Apps reliably on touch
+        // and Android TV remote. Long-press keeps the quick-actions panel available.
+        islandPill.setFocusableInTouchMode(true);
         islandPill.setOnClickListener(v -> {
+            islandOptions.setVisibility(View.GONE);
+            RecentAppsOverlay.showInActivity(host);
+        });
+        islandPill.setOnLongClickListener(v -> {
             boolean expand = islandOptions.getVisibility() != View.VISIBLE;
             islandOptions.setVisibility(expand ? View.VISIBLE : View.GONE);
             if (expand && islandOptions.getChildCount() > 0) {
@@ -560,6 +567,16 @@ final class SceneHome {
                     ((ViewGroup) first).getChildAt(0).requestFocus();
                 }
             }
+            return true;
+        });
+        islandPill.setOnKeyListener((v, keyCode, event) -> {
+            if ((keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+                    || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)
+                    && event.getAction() == KeyEvent.ACTION_UP) {
+                v.performClick();
+                return true;
+            }
+            return false;
         });
         FrameLayout.LayoutParams islandLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,

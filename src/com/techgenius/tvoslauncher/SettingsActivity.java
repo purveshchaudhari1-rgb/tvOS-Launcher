@@ -1277,6 +1277,8 @@ public class SettingsActivity extends Activity {
                     final String wallKey = "photo:" + photoFile;
                     final String label = Scenes.CLASSIC_PHOTOS[i].title(this);
                     classicPhotoRow(label, "backgrounds/" + photoFile, wallKey.equals(curWall), () -> {
+                        // Selecting a still image replaces any previously selected video wallpaper.
+                        CustomMedia.clearVideoWallpaperUri(this, CustomMedia.SCOPE_CLASSIC);
                         Profiles.homePrefs(this).edit().putString("wallpaper", wallKey).apply();
                         rebuildMainRows();
                     });

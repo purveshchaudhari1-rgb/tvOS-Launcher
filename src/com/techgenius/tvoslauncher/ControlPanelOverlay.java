@@ -540,6 +540,11 @@ public final class ControlPanelOverlay {
                         startAmbientMode(c);
                     }, false));
         }
+        // Direct one-tap entry to the launcher's currently selected screensaver.
+        capsules.add(new CapsuleSpec("ambient", "Screensaver", () -> "Start now", v -> {
+            dismissAll(c);
+            startExternal(c, new Intent(c, ScreensaverPreviewActivity.class));
+        }, false));
         if (isItemEnabled(c, ITEM_POWER)) {
             capsules.add(new CapsuleSpec("power", I18n.resourceString(c, R.string.text_power_off),
                     () -> getPowerTileSubtitle(c),

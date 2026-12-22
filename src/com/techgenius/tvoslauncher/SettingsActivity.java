@@ -3362,6 +3362,13 @@ public class SettingsActivity extends Activity {
                         showStatusMsg("No video picker is available on this TV.");
                     }
                 });
+        if (!CustomMedia.getVideoWallpaperUri(this, scope).isEmpty()) {
+            row("Use Photo Wallpaper Instead", "Video wallpaper selected",
+                    () -> {
+                        CustomMedia.clearVideoWallpaperUri(this, scope);
+                        rebuildMainRows();
+                    });
+        }
 
         section(I18n.resourceString(SettingsActivity.this, R.string.text_system_live_wallpaper));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_choose_live_wallpaper),

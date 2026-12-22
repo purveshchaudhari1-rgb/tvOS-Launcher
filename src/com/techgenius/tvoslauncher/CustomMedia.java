@@ -133,13 +133,28 @@ public final class CustomMedia {
 
     // User-selected local video wallpaper (content URI permission is persisted by SettingsActivity).
     public static void setVideoWallpaperUri(Context c, String scope, String uri) {
-        if (c == null || scope == null) return;
-        prefs(c).edit().putString("video_wallpaper_uri_" + scope, uri == null ? "" : uri).apply();
+        if (c == null) return;
+        // One selected video is shared by every home layout. Keep the scope argument
+        // for compatibility with existing settings screens and older callers.
+        prefs(c).edit().putString("video_wallpaper_uri_shared", uri == null ? "" : uri).apply();
     }
 
     public static String getVideoWallpaperUri(Context c, String scope) {
-        if (c == null || scope == null) return "";
-        return prefs(c).getString("video_wallpaper_uri_" + scope, "");
+        if (c == null) return "";
+        SharedPreferences p = prefs(c);
+        if (p.contains("video_wallpaper_uri_shared")) {
+            return p.getString("video_wallpaper_uri_shared", "");
+        }
+        // Migrate older installations that stored a different video per layout.
+        String current = scope == null ? "" : p.getString("video_wallpaper_uri_" + scope, "");
+        if (current != null && !current.isEmpty()) return current;
+        String otherScope = SCOPE_SCENE.equals(scope) ? SCOPE_CLASSIC : SCOPE_SCENE;
+        String legacy = p.getString("video_wallpaper_uri_" + otherScope, "");
+        if (legacy != null && !legacy.isEmpty()) {
+            p.edit().putString("video_wallpaper_uri_shared", legacy).apply();
+            return legacy;
+        }
+        return "";
     }
 
     public static void clearVideoWallpaperUri(Context c, String scope) {

@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.service.dreams.DreamService;
 import android.text.format.DateFormat;
 import android.view.View;
+import android.view.KeyEvent;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -29,6 +30,8 @@ public final class TvScreensaverView extends View {
     private final Calendar now = Calendar.getInstance();
     private final int style;
     private final float density;
+    private int themeIndex = 0;
+    private static final int[][] CLOCK_THEMES = {{0xFF000000,0xFF8A8F98,0xFFFFFFFF,0xFFFF7A1A},{0xFF0D1B2A,0xFF7FA7C9,0xFFF1F6FF,0xFFFFD166},{0xFFF5F5F2,0xFF6B6B6B,0xFF111111,0xFFE63946},{0xFF1B1030,0xFFA99BD1,0xFFF6F0FF,0xFF2EE6A6}};
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
             if (attached) {
@@ -45,6 +48,16 @@ public final class TvScreensaverView extends View {
         style = Math.max(0, Math.min(STYLE_NAMES.length - 1,
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(STYLE_KEY, 3)));
         setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        setFocusable(true);
+        setFocusableInTouchMode(true);
+        setOnClickListener(v -> { themeIndex = (themeIndex + 1) % CLOCK_THEMES.length; invalidate(); });
+    }
+
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (style == 3 && (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
+            themeIndex = (themeIndex + 1) % CLOCK_THEMES.length; invalidate(); return true;
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     public static String styleLabel(Context c) {
@@ -87,8 +100,10 @@ public final class TvScreensaverView extends View {
                 calendar(canvas, w * .70f, cy);
                 break;
             case 3:
-                analog(canvas, cx, h * .46f, Math.min(h * .34f, w * .22f), true);
-                label(canvas, gujaratiDate(), cx, h * .86f, 22, 0xFFFFE8B0);
+                int[] theme = CLOCK_THEMES[themeIndex];
+                canvas.drawColor(theme[0]);
+                analog(canvas, cx, h * .445f, Math.min(h * .405f, w * .34f), true, theme[1], theme[2], theme[3], false);
+                label(canvas, gujaratiDate(), cx, h * .91f, 28, theme[3]);
                 break;
             default:
                 digital(canvas, w * .30f, h * .50f, 105, 0xFFFFD88A);
@@ -108,9 +123,12 @@ public final class TvScreensaverView extends View {
     }
 
     private void analog(Canvas c, float x, float y, float r, boolean gujarati) {
-        p.setStyle(Paint.Style.FILL); p.setColor(0xFF080B10); c.drawCircle(x, y, r * 1.04f, p);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.2f * density); p.setColor(0x99FFFFFF);
-        c.drawCircle(x, y, r, p);
+        analog(c,x,y,r,gujarati,0xFF8A8F98,0xFFFFFFFF,0xFFFF7A1A,true);
+    }
+
+    private void analog(Canvas c,float x,float y,float r,boolean gujarati,int ringColor,int numeralColor,int accentColor,boolean showSignature) {
+        p.setStyle(Paint.Style.FILL); p.setColor(0xFF080B10); c.drawCircle(x,y,r*1.04f,p);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.2f*density); p.setColor(ringColor); c.drawCircle(x,y,r,p);
         for (int i = 0; i < 12; i++) {
             double a = Math.PI * i / 6d;
             float tx = x + (float)Math.sin(a) * r * .82f;
@@ -119,7 +137,7 @@ public final class TvScreensaverView extends View {
                 String[] nums = {"૧","૨","૩","૪","૫","૬","૭","૮","૯","૧૦","૧૧","૧૨"};
                 p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.CENTER);
                 p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-                p.setTextSize(r * .145f); p.setColor(0xFFFFE8B0);
+                p.setTextSize(r * .145f); p.setColor(numeralColor);
                 c.drawText(nums[i], tx, ty + r * .045f, p);
             } else {
                 p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(i % 3 == 0 ? 3*density : 1.4f*density);
@@ -132,11 +150,11 @@ public final class TvScreensaverView extends View {
         double sec = now.get(Calendar.SECOND) + ms / 1000d;
         double min = now.get(Calendar.MINUTE) + sec / 60d;
         double hour = (now.get(Calendar.HOUR) % 12) + min / 60d;
-        hand(c,x,y,r*.48f,hour*Math.PI/6d,5*density,0xFFF5F7FF);
-        hand(c,x,y,r*.70f,min*Math.PI/30d,3*density,0xFFE2ECFA);
-        hand(c,x,y,r*.79f,sec*Math.PI/30d,1.4f*density,0xFFFF7777);
-        p.setStyle(Paint.Style.FILL); p.setColor(0xFFFFFFFF); c.drawCircle(x,y,4*density,p);
-        if (gujarati) {
+        hand(c,x,y,r*.48f,hour*Math.PI/6d,Math.max(5*density,r*.018f),numeralColor);
+        hand(c,x,y,r*.70f,min*Math.PI/30d,Math.max(3*density,r*.011f),numeralColor);
+        hand(c,x,y,r*.79f,sec*Math.PI/30d,Math.max(1.4f*density,r*.004f),accentColor);
+        p.setStyle(Paint.Style.FILL); p.setColor(accentColor); c.drawCircle(x,y,Math.max(4*density,r*.018f),p);
+        if (gujarati && showSignature) {
             p.setTextAlign(Paint.Align.CENTER); p.setTextSize(Math.max(8*density, r*.055f));
             p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD)); p.setColor(0xFFFFE8B0);
             c.drawText(SIGNATURE, x, y + r*.57f, p);

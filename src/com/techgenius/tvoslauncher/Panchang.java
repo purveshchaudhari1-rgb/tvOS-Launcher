@@ -16,6 +16,15 @@ import java.util.TimeZone;
 final class Panchang {
     private static final String PREFS = "panchang";
     private static final String CACHE = "cache_v1";
+    private static final String ENABLED = "widget_enabled";
+
+    static boolean isEnabled(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ENABLED, true);
+    }
+
+    static void setEnabled(Context context, boolean enabled) {
+        context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(ENABLED, enabled).apply();
+    }
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static boolean busy;
 

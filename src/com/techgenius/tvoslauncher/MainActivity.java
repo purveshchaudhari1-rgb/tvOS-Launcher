@@ -1083,7 +1083,13 @@ public class MainActivity extends Activity {
             if (panchangCard != null) panchangCard.setVisibility(View.GONE);
             return;
         }
-        if (panchangCard != null) panchangCard.setVisibility(Panchang.isEnabled(this) ? View.VISIBLE : View.GONE);
+        if (panchangCard != null) {
+            boolean showPanchang = Panchang.isEnabled(this);
+            panchangCard.setVisibility(showPanchang ? View.VISIBLE : View.GONE);
+            // Keep the Classic Panchang card above full-screen transparent overlays (including
+            // the Dynamic Island layer), so later-added overlay views cannot hide the widget.
+            if (showPanchang) panchangCard.bringToFront();
+        }
         boolean bigClock = Scenes.isClassicBigClockEnabled(this);
         if (timeChipView != null) {
             timeChipView.setVisibility(bigClock ? View.GONE : View.VISIBLE);

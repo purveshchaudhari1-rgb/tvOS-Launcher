@@ -131,6 +131,33 @@ public final class CustomMedia {
         return c.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
+    // Built-in animated home wallpaper; stored separately per home layout.
+    public static boolean isBuiltInAnimatedWallpaperEnabled(Context c, String scope) {
+        return c != null && prefs(c).getBoolean("builtin_animated_" + scope, false);
+    }
+
+    public static void setBuiltInAnimatedWallpaperEnabled(Context c, String scope, boolean enabled) {
+        if (c != null) prefs(c).edit().putBoolean("builtin_animated_" + scope, enabled).apply();
+    }
+
+    public static String getBuiltInAnimatedWallpaperStyle(Context c) {
+        return c == null ? "aurora" : prefs(c).getString("builtin_animated_style", "aurora");
+    }
+
+    public static String cycleBuiltInAnimatedWallpaperStyle(Context c) {
+        String current = getBuiltInAnimatedWallpaperStyle(c);
+        String next = "aurora".equals(current) ? "ocean"
+                : "ocean".equals(current) ? "nebula" : "aurora";
+        if (c != null) prefs(c).edit().putString("builtin_animated_style", next).apply();
+        return next;
+    }
+
+    public static String getBuiltInAnimatedWallpaperStyleLabel(Context c) {
+        String style = getBuiltInAnimatedWallpaperStyle(c);
+        return "ocean".equals(style) ? "Ocean Flow"
+                : "nebula".equals(style) ? "Nebula Glow" : "Aurora Drift";
+    }
+
     // ---------------------------------------------------------------- Custom App Icons
 
     private static String safeKey(String key, String pkg) {

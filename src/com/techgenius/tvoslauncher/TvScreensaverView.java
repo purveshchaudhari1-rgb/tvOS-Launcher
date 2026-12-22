@@ -73,12 +73,12 @@ public final class TvScreensaverView extends View {
         switch (style) {
             case 0:
                 digital(canvas, w * .38f, h * .57f, 112, 0xFFFFD88A);
-                label(canvas, "WEATHER  ·  ALARM", w * .72f, h * .43f, 20, 0xFFB8C2D0);
+                label(canvas, currentWeather(), w * .72f, h * .43f, 20, 0xFFB8C2D0);
                 label(canvas, dateEnglish(), w * .72f, h * .52f, 19, 0xFFFFFFFF);
                 break;
             case 1:
                 analog(canvas, w * .30f, cy, Math.min(h * .31f, w * .20f), false);
-                label(canvas, "WEATHER", w * .70f, h * .48f, 24, 0xFFB8C2D0);
+                label(canvas, currentWeather(), w * .70f, h * .48f, 24, 0xFFB8C2D0);
                 label(canvas, dateEnglish(), w * .70f, h * .56f, 18, 0xFFFFFFFF);
                 break;
             case 2:
@@ -93,7 +93,7 @@ public final class TvScreensaverView extends View {
                 digital(canvas, w * .30f, h * .50f, 105, 0xFFFFD88A);
                 label(canvas, dateEnglish(), w * .30f, h * .61f, 20, 0xFFE8E8E8);
                 calendar(canvas, w * .72f, h * .49f);
-                label(canvas, "WEATHER", w * .72f, h * .83f, 18, 0xFFB8C2D0);
+                label(canvas, currentWeather(), w * .72f, h * .83f, 18, 0xFFB8C2D0);
                 break;
         }
     }
@@ -169,6 +169,14 @@ public final class TvScreensaverView extends View {
         p.setStyle(Paint.Style.FILL); p.setColor(color); p.setTextSize(size*density);
         p.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL)); p.setTextAlign(Paint.Align.CENTER);
         c.drawText(value, x, y, p);
+    }
+
+    private String currentWeather() {
+        Weather.Data data = Weather.cached(getContext());
+        if (data == null) return "Weather loading…";
+        String condition = Weather.describe(getContext(), data.code, data.day);
+        String place = data.place == null || data.place.isEmpty() ? "Weather" : data.place;
+        return place + " · " + data.temp + "° · " + condition;
     }
 
     private String dateEnglish() {

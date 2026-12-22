@@ -1939,8 +1939,10 @@ public final class Scenes {
             if (w <= 0 || h <= 0) return;
             fullDstRect.set(0, 0, w, h);
 
+            String videoScope = isScenesLook(getContext())
+                    ? CustomMedia.SCOPE_SCENE : CustomMedia.SCOPE_CLASSIC;
             boolean videoWallpaper = !classicClockOnlyMode
-                    && !CustomMedia.getVideoWallpaperUri(getContext(), CustomMedia.SCOPE_SCENE).isEmpty();
+                    && !CustomMedia.getVideoWallpaperUri(getContext(), videoScope).isEmpty();
             boolean animatedWallpaper = !classicClockOnlyMode && !videoWallpaper
                     && CustomMedia.isBuiltInAnimatedWallpaperEnabled(getContext(), CustomMedia.SCOPE_SCENE);
             if (prevId != null && crossfade < 1f && !classicClockOnlyMode && !animatedWallpaper && !videoWallpaper
@@ -2005,8 +2007,10 @@ public final class Scenes {
             Spec sp = ls.spec;
             if (!classicClockOnlyMode) {
                 // A selected video is rendered by the TextureView underneath this scene layer.
+                String videoScope = isScenesLook(getContext())
+                        ? CustomMedia.SCOPE_SCENE : CustomMedia.SCOPE_CLASSIC;
                 boolean hasVideoWallpaper = !CustomMedia.getVideoWallpaperUri(
-                        getContext(), CustomMedia.SCOPE_SCENE).isEmpty();
+                        getContext(), videoScope).isEmpty();
                 if (!hasVideoWallpaper) {
                     if (CustomMedia.isBuiltInAnimatedWallpaperEnabled(getContext(), CustomMedia.SCOPE_SCENE)) {
                         AnimatedWallpaper.draw(canvas, w, h,

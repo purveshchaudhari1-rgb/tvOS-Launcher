@@ -25,8 +25,13 @@ final class VideoWallpaperView extends FrameLayout implements TextureView.Surfac
     }
 
     void setVideoUri(Uri uri) {
-        if (uri == null || uri.equals(videoUri)) {
-            if (uri != null && player != null && prepared && !player.isPlaying()) {
+        if (uri == null) {
+            videoUri = null;
+            releasePlayer();
+            return;
+        }
+        if (uri.equals(videoUri)) {
+            if (player != null && prepared && !player.isPlaying()) {
                 try { player.start(); } catch (IllegalStateException ignored) { }
             }
             return;

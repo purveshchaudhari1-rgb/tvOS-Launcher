@@ -1939,9 +1939,11 @@ public final class Scenes {
             if (w <= 0 || h <= 0) return;
             fullDstRect.set(0, 0, w, h);
 
-            boolean animatedWallpaper = !classicClockOnlyMode
+            boolean videoWallpaper = !classicClockOnlyMode
+                    && !CustomMedia.getVideoWallpaperUri(getContext(), CustomMedia.SCOPE_SCENE).isEmpty();
+            boolean animatedWallpaper = !classicClockOnlyMode && !videoWallpaper
                     && CustomMedia.isBuiltInAnimatedWallpaperEnabled(getContext(), CustomMedia.SCOPE_SCENE);
-            if (prevId != null && crossfade < 1f && !classicClockOnlyMode && !animatedWallpaper
+            if (prevId != null && crossfade < 1f && !classicClockOnlyMode && !animatedWallpaper && !videoWallpaper
                     && cachedFrameBmp != null && !cachedFrameBmp.isRecycled()
                     && nextFrameBmp != null && !nextFrameBmp.isRecycled()) {
                 bmpPaint.setAlpha(255);
@@ -1956,6 +1958,10 @@ public final class Scenes {
                 if (animatedWallpaper) {
                     drawScene(canvas, cur, w, h, 1f);
                     postInvalidateDelayed(50L);
+                    return;
+                }
+                if (videoWallpaper) {
+                    drawScene(canvas, cur, w, h, 1f);
                     return;
                 }
                 if (classicClockOnlyMode) {
@@ -1998,12 +2004,16 @@ public final class Scenes {
 
             Spec sp = ls.spec;
             if (!classicClockOnlyMode) {
-                // Built-in motion backgrounds are rendered in-process; image wallpaper remains untouched otherwise.
-                if (CustomMedia.isBuiltInAnimatedWallpaperEnabled(getContext(), CustomMedia.SCOPE_SCENE)) {
-                    AnimatedWallpaper.draw(canvas, w, h,
-                            CustomMedia.getBuiltInAnimatedWallpaperStyle(getContext()));
-                } else {
-                    drawCenterCrop(canvas, ls.bg, w, h);
+                // A selected video is rendered by the TextureView underneath this scene layer.
+                boolean hasVideoWallpaper = !CustomMedia.getVideoWallpaperUri(
+                        getContext(), CustomMedia.SCOPE_SCENE).isEmpty();
+                if (!hasVideoWallpaper) {
+                    if (CustomMedia.isBuiltInAnimatedWallpaperEnabled(getContext(), CustomMedia.SCOPE_SCENE)) {
+                        AnimatedWallpaper.draw(canvas, w, h,
+                                CustomMedia.getBuiltInAnimatedWallpaperStyle(getContext()));
+                    } else {
+                        drawCenterCrop(canvas, ls.bg, w, h);
+                    }
                 }
 
                 // 2. Scene shade gradient

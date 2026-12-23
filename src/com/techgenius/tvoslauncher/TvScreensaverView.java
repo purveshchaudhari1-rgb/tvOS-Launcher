@@ -23,7 +23,9 @@ public final class TvScreensaverView extends View {
         "StandBy Analog + Weather",
         "StandBy Analog + Calendar",
         "Gujarati Analog + Gujarati Date",
-        "Widget Clock + Weather + Calendar"
+        "Widget Clock + Weather + Calendar",
+        "StandBy Roman Numeral Analog",
+        "StandBy Cartier-Style Analog"
     };
     private static final String SIGNATURE = "🧸ྀི𝗦⃪𝗛⃪𝗥⃪𝗜⃪𝗬⃪𝗔⃪𝗡⃪ꨄ𓂃✍︎";
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -36,7 +38,7 @@ public final class TvScreensaverView extends View {
         @Override public void run() {
             if (attached) {
                 invalidate();
-                postDelayed(this, style == 3 ? 16L : 1000L);
+                postDelayed(this, (style == 3 || style == 5 || style == 6) ? 16L : 1000L);
             }
         }
     };
@@ -105,6 +107,14 @@ public final class TvScreensaverView extends View {
                 analog(canvas, cx, h * .445f, Math.min(h * .405f, w * .34f), true, theme[1], theme[2], theme[3], false);
                 label(canvas, gujaratiDate(), cx, h * .91f, 28, theme[3]);
                 break;
+            case 5:
+                canvas.drawColor(0xFF05070B);
+                romanDial(canvas, cx, cy, Math.min(h * .475f, w * .445f), false);
+                break;
+            case 6:
+                canvas.drawColor(0xFF08090B);
+                romanDial(canvas, cx, cy, Math.min(h * .475f, w * .445f), true);
+                break;
             default:
                 digital(canvas, w * .30f, h * .50f, 105, 0xFFFFD88A);
                 label(canvas, dateEnglish(), w * .30f, h * .61f, 20, 0xFFE8E8E8);
@@ -172,6 +182,75 @@ public final class TvScreensaverView extends View {
             p.setTextAlign(Paint.Align.CENTER); p.setTextSize(Math.max(8*density, r*.055f));
             p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD)); p.setColor(0xFFFFE8B0);
             c.drawText(SIGNATURE, x, y + r*.57f, p);
+        }
+    }
+
+
+    /** Oversized luxury-style Roman numeral dials for TV standby viewing. */
+    private void romanDial(Canvas c, float x, float y, float r, boolean cartierStyle) {
+        int face = cartierStyle ? 0xFFFFFEFA : 0xFFEEE8D8;
+        int ink = cartierStyle ? 0xFF17191D : 0xFF18202A;
+        int rim = cartierStyle ? 0xFFC9B99A : 0xFF9A8358;
+        int hand = cartierStyle ? 0xFF174A86 : 0xFF9A7136;
+        int accent = cartierStyle ? 0xFF174A86 : 0xFFB08A45;
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFF000000);
+        c.drawCircle(x, y, r * 1.045f, p);
+        p.setColor(face);
+        c.drawCircle(x, y, r, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(2.5f * density, r * .008f));
+        p.setColor(rim);
+        c.drawCircle(x, y, r * .985f, p);
+        p.setStrokeWidth(Math.max(1.2f * density, r * .0025f));
+        c.drawCircle(x, y, r * .955f, p);
+        for (int i = 0; i < 60; i++) {
+            double a = i * Math.PI / 30d;
+            float inner = r * (i % 5 == 0 ? .885f : .925f);
+            float outer = r * .948f;
+            p.setColor(i % 5 == 0 ? rim : 0xFF9A9A94);
+            p.setStrokeWidth(i % 5 == 0 ? Math.max(2f*density, r*.006f) : Math.max(1f*density, r*.002f));
+            c.drawLine(x+(float)Math.sin(a)*inner, y-(float)Math.cos(a)*inner,
+                    x+(float)Math.sin(a)*outer, y-(float)Math.cos(a)*outer, p);
+        }
+        String[] roman = {"XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"};
+        p.setStyle(Paint.Style.FILL);
+        p.setTypeface(Typeface.create("serif", Typeface.BOLD));
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize(r * (cartierStyle ? .105f : .112f));
+        p.setColor(ink);
+        for (int n = 0; n < 12; n++) {
+            double a = n * Math.PI / 6d;
+            float tx = x + (float)Math.sin(a) * r * .77f;
+            float ty = y - (float)Math.cos(a) * r * .77f;
+            c.drawText(roman[n], tx, ty + r * .035f, p);
+        }
+        double sec = now.get(Calendar.SECOND) + now.get(Calendar.MILLISECOND) / 1000d;
+        double min = now.get(Calendar.MINUTE) + sec / 60d;
+        double hour = (now.get(Calendar.HOUR) % 12) + min / 60d;
+        luxuryHand(c, x, y, r*.43f, hour*Math.PI/6d, r*.026f, hand, true);
+        luxuryHand(c, x, y, r*.66f, min*Math.PI/30d, r*.016f, hand, true);
+        luxuryHand(c, x, y, r*.79f, sec*Math.PI/30d, Math.max(1.5f*density,r*.004f), accent, false);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(accent);
+        c.drawCircle(x, y, r*.026f, p);
+        p.setColor(cartierStyle ? 0xFFB6A27C : 0xFF8B754E);
+        c.drawCircle(x, y, r*.009f, p);
+    }
+
+    private void luxuryHand(Canvas c, float x, float y, float length,
+                            double angle, float width, int color, boolean tapered) {
+        float ex = x + (float)Math.sin(angle) * length;
+        float ey = y - (float)Math.cos(angle) * length;
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeWidth(Math.max(1.5f*density, width));
+        p.setColor(color);
+        c.drawLine(x, y, ex, ey, p);
+        if (tapered) {
+            p.setStrokeWidth(Math.max(1f*density, width*.38f));
+            p.setColor(0xFFD9CBAE);
+            c.drawLine(x, y, ex, ey, p);
         }
     }
 

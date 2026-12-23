@@ -65,6 +65,7 @@ final class SceneHome {
     LinearLayout moonBtn;
     /** Focus anchor for TV remote navigation to/from the Dynamic Island. */
     View islandPillView;
+    View islandOptionsView;
     ImageView moonIcon;
     TextView moonText;
 
@@ -516,6 +517,10 @@ final class SceneHome {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         final LinearLayout islandOptions = new LinearLayout(host);
+        islandOptionsView = islandOptions;
+        islandOptions.setFocusable(false);
+        islandOptions.setFocusableInTouchMode(false);
+        islandOptions.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         islandOptions.setOrientation(LinearLayout.VERTICAL);
         islandOptions.setPadding(dp(12), dp(10), dp(12), dp(10));
         MainActivity.LiquidGlass optionsGlass = new MainActivity.LiquidGlass(
@@ -587,8 +592,12 @@ final class SceneHome {
             if (expand && islandOptions.getChildCount() > 0) {
                 View first = islandOptions.getChildAt(0);
                 if (first instanceof ViewGroup && ((ViewGroup) first).getChildCount() > 0) {
-                    ((ViewGroup) first).getChildAt(0).requestFocus();
+                    View firstAction = ((ViewGroup) first).getChildAt(0);
+                    firstAction.setNextFocusUpId(islandPill.getId());
+                    firstAction.requestFocus();
                 }
+            } else if (!expand) {
+                islandPill.requestFocus();
             }
             return true;
         });
@@ -2328,7 +2337,17 @@ final class SceneHome {
             v.setForeground(has ? focusRing : null);
             if (has) {
                 focusedDockIdx = index;
-                if (moveDockIdx >= 0) {
+                // Dynamic Island quick-actions: Back collapses the panel first, returning focus to the pill.
+        if (islandOptionsView != null && islandOptionsView.getVisibility() == View.VISIBLE
+                && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE)) {
+            if (!down) {
+                islandOptionsView.setVisibility(View.GONE);
+                if (islandPillView != null) islandPillView.requestFocus();
+            }
+            return true;
+        }
+
+        if (moveDockIdx >= 0) {
                     boolean multiRow = Scenes.getDockRows(host) > 1;
                     String label = String.valueOf(a.label);
                     if (multiRow) {

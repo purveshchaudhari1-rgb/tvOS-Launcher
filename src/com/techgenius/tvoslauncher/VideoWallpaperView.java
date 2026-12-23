@@ -15,6 +15,14 @@ final class VideoWallpaperView extends FrameLayout implements TextureView.Surfac
     private Uri videoUri;
     private Surface surface;
     private boolean prepared;
+    private Runnable playbackErrorListener;
+
+    void setOnPlaybackErrorListener(Runnable listener) { playbackErrorListener = listener; }
+
+    private void reportPlaybackError() {
+        setVisibility(GONE);
+        if (playbackErrorListener != null) playbackErrorListener.run();
+    }
 
     VideoWallpaperView(Context context) {
         super(context);
@@ -57,12 +65,14 @@ final class VideoWallpaperView extends FrameLayout implements TextureView.Surfac
             });
             mp.setOnErrorListener((p, what, extra) -> {
                 releasePlayer();
+                reportPlaybackError();
                 return true;
             });
             mp.setDataSource(getContext(), videoUri);
             mp.prepareAsync();
         } catch (Exception error) {
             releasePlayer();
+            reportPlaybackError();
         }
     }
 

@@ -2337,16 +2337,6 @@ final class SceneHome {
             v.setForeground(has ? focusRing : null);
             if (has) {
                 focusedDockIdx = index;
-                // Dynamic Island quick-actions: Back collapses the panel first, returning focus to the pill.
-        if (islandOptionsView != null && islandOptionsView.getVisibility() == View.VISIBLE
-                && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE)) {
-            if (!down) {
-                islandOptionsView.setVisibility(View.GONE);
-                if (islandPillView != null) islandPillView.requestFocus();
-            }
-            return true;
-        }
-
         if (moveDockIdx >= 0) {
                     boolean multiRow = Scenes.getDockRows(host) > 1;
                     String label = String.valueOf(a.label);
@@ -3936,6 +3926,16 @@ final class SceneHome {
     boolean dispatchKey(KeyEvent ev) {
         int k = ev.getKeyCode();
         boolean down = ev.getAction() == KeyEvent.ACTION_DOWN;
+
+        // Collapse Dynamic Island quick actions before normal Back handling.
+        if (islandOptionsView != null && islandOptionsView.getVisibility() == View.VISIBLE
+                && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE)) {
+            if (!down) {
+                islandOptionsView.setVisibility(View.GONE);
+                if (islandPillView != null) islandPillView.requestFocus();
+            }
+            return true;
+        }
 
         if (sheetLayer != null) {
             if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {

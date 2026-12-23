@@ -128,19 +128,33 @@ public final class TvScreensaverView extends View {
 
     private void analog(Canvas c,float x,float y,float r,boolean gujarati,int ringColor,int numeralColor,int accentColor,boolean showSignature) {
         p.setStyle(Paint.Style.FILL); p.setColor(0xFF080B10); c.drawCircle(x,y,r*1.04f,p);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.2f*density); p.setColor(ringColor); c.drawCircle(x,y,r,p);
-        for (int i = 0; i < 12; i++) {
-            double a = Math.PI * i / 6d;
+        // The reference design uses a crisp white dial rim and subtle minute dots.
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.2f*density);
+        p.setColor(gujarati ? numeralColor : ringColor); c.drawCircle(x,y,r,p);
+        if (gujarati) {
+            for (int minuteMark = 0; minuteMark < 60; minuteMark++) {
+                if (minuteMark % 5 == 0) continue;
+                double markAngle = Math.PI * minuteMark / 30d;
+                float dotX = x + (float)Math.sin(markAngle) * r * .965f;
+                float dotY = y - (float)Math.cos(markAngle) * r * .965f;
+                p.setStyle(Paint.Style.FILL); p.setColor(ringColor);
+                p.setAlpha(105); c.drawCircle(dotX, dotY, Math.max(1.5f*density, r*.006f), p);
+            }
+        }
+        String[] nums = {"૧","૨","૩","૪","૫","૬","૭","૮","૯","૧૦","૧૧","૧૨"};
+        for (int n = 1; n <= 12; n++) {
+            double a = Math.PI * n / 6d;
             float tx = x + (float)Math.sin(a) * r * .82f;
             float ty = y - (float)Math.cos(a) * r * .82f;
             if (gujarati) {
-                String[] nums = {"૧","૨","૩","૪","૫","૬","૭","૮","૯","૧૦","૧૧","૧૨"};
                 p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.CENTER);
-                p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-                p.setTextSize(r * .145f); p.setColor(numeralColor);
-                c.drawText(nums[i], tx, ty + r * .045f, p);
+                p.setTypeface(Typeface.create("serif", Typeface.BOLD));
+                boolean cardinal = n == 12 || n == 3 || n == 6 || n == 9;
+                p.setTextSize(r * (cardinal ? .175f : .145f));
+                p.setColor(cardinal ? accentColor : numeralColor);
+                c.drawText(nums[n - 1], tx, ty + r * .045f, p);
             } else {
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(i % 3 == 0 ? 3*density : 1.4f*density);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(n % 3 == 0 ? 3*density : 1.4f*density);
                 p.setColor(0xFFDCE3EE);
                 c.drawLine(x+(float)Math.sin(a)*r*.86f, y-(float)Math.cos(a)*r*.86f,
                            x+(float)Math.sin(a)*r*.94f, y-(float)Math.cos(a)*r*.94f, p);
@@ -151,7 +165,7 @@ public final class TvScreensaverView extends View {
         double min = now.get(Calendar.MINUTE) + sec / 60d;
         double hour = (now.get(Calendar.HOUR) % 12) + min / 60d;
         hand(c,x,y,r*.48f,hour*Math.PI/6d,Math.max(5*density,r*.018f),numeralColor);
-        hand(c,x,y,r*.70f,min*Math.PI/30d,Math.max(3*density,r*.011f),numeralColor);
+        hand(c,x,y,r*.70f,min*Math.PI/30d,Math.max(3*density,r*.011f),gujarati ? ringColor : numeralColor);
         hand(c,x,y,r*.79f,sec*Math.PI/30d,Math.max(1.4f*density,r*.004f),accentColor);
         p.setStyle(Paint.Style.FILL); p.setColor(accentColor); c.drawCircle(x,y,Math.max(4*density,r*.018f),p);
         if (gujarati && showSignature) {

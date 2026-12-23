@@ -1,4 +1,5 @@
- # Fork modification notice: adds the Rust/Android NDK Panchang build to the upstream workflow.
+ # Build trigger refresh: Dynamic Island navigation fix included in current main.
+# Fork modification notice: adds the Rust/Android NDK Panchang build to the upstream workflow.
 name: Build tvOS Launcher APK
 
 on:

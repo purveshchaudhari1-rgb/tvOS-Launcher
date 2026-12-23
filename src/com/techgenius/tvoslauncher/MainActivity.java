@@ -741,6 +741,12 @@ public class MainActivity extends Activity {
         wallView = new ImageView(this);
         wallView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         videoWallpaperView = new VideoWallpaperView(this);
+        videoWallpaperView.setOnPlaybackErrorListener(() -> {
+            String failedScope = Scenes.isScenesLook(this)
+                    ? CustomMedia.SCOPE_SCENE : CustomMedia.SCOPE_CLASSIC;
+            CustomMedia.clearVideoWallpaperUri(this, failedScope);
+            refreshVideoWallpaper();
+        });
         animatedWallpaperView = new AnimatedWallpaperView(this, CustomMedia.SCOPE_CLASSIC);
         wallStyle = Profiles.homePrefs(this).getString("wallpaper", "photo:tessellated-pavement.jpg");
         if (!Scenes.isScenesLook(this)) {

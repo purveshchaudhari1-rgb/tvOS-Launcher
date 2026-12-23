@@ -1941,8 +1941,7 @@ public final class Scenes {
 
             String videoScope = isScenesLook(getContext())
                     ? CustomMedia.SCOPE_SCENE : CustomMedia.SCOPE_CLASSIC;
-            boolean videoWallpaper = !classicClockOnlyMode
-                    && !CustomMedia.getVideoWallpaperUri(getContext(), videoScope).isEmpty();
+            boolean videoWallpaper = !CustomMedia.getVideoWallpaperUri(getContext(), videoScope).isEmpty();
             boolean animatedWallpaper = !classicClockOnlyMode && !videoWallpaper
                     && CustomMedia.isBuiltInAnimatedWallpaperEnabled(getContext(), CustomMedia.SCOPE_SCENE);
             if (prevId != null && crossfade < 1f && !classicClockOnlyMode && !animatedWallpaper && !videoWallpaper
@@ -2005,14 +2004,15 @@ public final class Scenes {
             }
 
             Spec sp = ls.spec;
-            if (!classicClockOnlyMode) {
+            {
                 // Video is rendered by the TextureView underneath this layer. Do not paint
-                // the selected scene's old wallpaper OR its tint/shade over the video.
+                // the selected scene's old wallpaper OR its tint/shade over the video,
+                // including classic clock-only mode.
                 String videoScope = isScenesLook(getContext())
                         ? CustomMedia.SCOPE_SCENE : CustomMedia.SCOPE_CLASSIC;
                 boolean hasVideoWallpaper = !CustomMedia.getVideoWallpaperUri(
                         getContext(), videoScope).isEmpty();
-                if (!hasVideoWallpaper) {
+                if (!hasVideoWallpaper && !classicClockOnlyMode) {
                     if (CustomMedia.isBuiltInAnimatedWallpaperEnabled(getContext(), CustomMedia.SCOPE_SCENE)) {
                         AnimatedWallpaper.draw(canvas, w, h,
                                 CustomMedia.getBuiltInAnimatedWallpaperStyle(getContext()));
